@@ -35,12 +35,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
+      max-width: 100%;
       font-family: var(--font-sans);
       background-color: var(--bg-app);
       color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
       line-height: 1.5;
     }
+    body { overflow-x: clip; }
     .hidden { display: none !important; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
@@ -113,7 +115,7 @@
     }
 
     /* ================= ADMIN SHELL ================= */
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell { display: flex; min-height: 100vh; width: 100%; max-width: 100%; overflow-x: clip; }
     .sidebar {
       width: 256px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; justify-content: space-between;
@@ -144,14 +146,14 @@
       color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); font-size: 0.875rem; font-weight: 600;
     }
 
-    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .main-area { flex: 1; min-width: 0; width: 100%; display: flex; flex-direction: column; }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 16px 24px; border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-app); position: sticky; top: 0; z-index: 30;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .topbar-left > div { min-width: 0; }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .topbar-left > div { min-width: 0; flex: 1; }
     .page-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .current-date { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill-badge {
@@ -220,8 +222,9 @@
       color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .stat-value {
-      font-size: clamp(1.2rem, 3.2vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: block; width: 100%; max-width: 100%;
+      font-size: clamp(1.15rem, 3.2vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em;
+      white-space: nowrap;
     }
     .stat-sub {
       font-size: 0.76rem; color: var(--text-secondary);
@@ -567,6 +570,8 @@
                     <option value="BTC">BTC</option>
                     <option value="LTC">LTC</option>
                     <option value="USD">USD</option>
+                    <option value="Wire">Wire</option>
+                    <option value="ACH">ACH</option>
                   </select>
                 </div>
               </div>
@@ -711,7 +716,7 @@
           </div>
         </section>
 
-        <!-- EDIT CRYPTO WALLET ADDRESSES -->
+        <!-- EDIT DEPOSIT WALLETS & BANK TRANSFER DETAILS -->
         <section class="card">
           <div class="card-header">
             <div class="card-title-group">
@@ -722,11 +727,11 @@
                   <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
                 </svg>
               </div>
-              <h3 class="card-title">Deposit Wallet Addresses</h3>
+              <h3 class="card-title">Deposit &amp; Funding Details</h3>
             </div>
-            <span class="pill-badge pill-blue">BTC &amp; LTC</span>
+            <span class="pill-badge pill-blue">BTC, LTC &amp; Wire/ACH</span>
           </div>
-          <p class="card-desc">Update the active Bitcoin and Litecoin deposit addresses shown to customers.</p>
+          <p class="card-desc">Update active crypto wallet addresses and Domestic Wire Transfer or ACH Transfer bank details shown to customers.</p>
 
           <div class="admin-grid" style="margin-bottom: 14px;">
             <div>
@@ -739,8 +744,30 @@
             </div>
           </div>
 
+          <div style="padding-top: 14px; border-top: 1px solid var(--border-subtle); margin-bottom: 14px;">
+            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 10px;">Domestic Wire Transfer or ACH Transfer</div>
+            <div class="admin-grid" style="gap: 12px;">
+              <div>
+                <label class="form-label" for="bankNameInput">Bank Name</label>
+                <input id="bankNameInput" class="form-input" type="text" placeholder="e.g. Meridian Custody Bank, N.A." />
+              </div>
+              <div>
+                <label class="form-label" for="bankBeneficiaryInput">Beneficiary</label>
+                <input id="bankBeneficiaryInput" class="form-input" type="text" placeholder="e.g. Meridian Capital Custody LLC" />
+              </div>
+              <div>
+                <label class="form-label" for="bankRoutingInput">Routing Number</label>
+                <input id="bankRoutingInput" class="form-input tabular-nums" type="text" placeholder="021000021" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+              <div>
+                <label class="form-label" for="bankAccountInput">Account Number</label>
+                <input id="bankAccountInput" class="form-input tabular-nums" type="text" placeholder="482910447820" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+            </div>
+          </div>
+
           <button type="button" id="saveWalletsBtn" class="btn-blue">
-            <span>Save Wallet Addresses</span>
+            <span>Save Deposit Methods</span>
           </button>
         </section>
 
@@ -817,7 +844,11 @@
 
       const DEFAULT_ADDRESSES = {
         BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
-        LTC: 'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el'
+        LTC: 'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el',
+        BANK_NAME: 'Meridian Custody Bank, N.A.',
+        BANK_ROUTING: '021000021',
+        BANK_ACCOUNT: '482910447820',
+        BANK_BENEFICIARY: 'Meridian Capital Custody LLC'
       };
 
       const STORAGE_KEYS = {
@@ -846,6 +877,10 @@
         customers: [],
         btcAddress: DEFAULT_ADDRESSES.BTC,
         ltcAddress: DEFAULT_ADDRESSES.LTC,
+        bankName: DEFAULT_ADDRESSES.BANK_NAME,
+        bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
+        bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
+        bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
         transactions: []
       };
 
@@ -896,6 +931,10 @@
 
       const btcAddressInput = document.getElementById('btcAddressInput');
       const ltcAddressInput = document.getElementById('ltcAddressInput');
+      const bankNameInput = document.getElementById('bankNameInput');
+      const bankBeneficiaryInput = document.getElementById('bankBeneficiaryInput');
+      const bankRoutingInput = document.getElementById('bankRoutingInput');
+      const bankAccountInput = document.getElementById('bankAccountInput');
       const saveWalletsBtn = document.getElementById('saveWalletsBtn');
       const resetDataBtn = document.getElementById('resetDataBtn');
       const adminCustomersMount = document.getElementById('adminCustomersMount');
@@ -974,6 +1013,30 @@
         return `${yyyy}-${mm}-${dd}`;
       }
 
+      function fitTextToContainer(el, minPx, maxPx) {
+        if (!el) return;
+        const parent = el.parentElement;
+        if (!parent) return;
+        el.style.fontSize = '';
+        const availableWidth = Math.min(el.clientWidth || parent.clientWidth, parent.clientWidth || el.clientWidth);
+        if (availableWidth <= 0) return;
+        const computedPx = parseFloat(window.getComputedStyle(el).fontSize) || maxPx;
+        let targetPx = Math.min(Math.max(computedPx, minPx), maxPx);
+        el.style.fontSize = `${targetPx}px`;
+        while (el.scrollWidth > availableWidth + 0.5 && targetPx > minPx) {
+          const ratio = availableWidth / el.scrollWidth;
+          const nextPx = Math.max(minPx, Math.floor((targetPx * ratio - 0.2) * 10) / 10);
+          targetPx = nextPx < targetPx ? nextPx : Math.max(minPx, targetPx - 0.5);
+          el.style.fontSize = `${targetPx}px`;
+        }
+      }
+
+      function autoScaleAdminStats() {
+        fitTextToContainer(adminCombinedBalance, 13, 26);
+        fitTextToContainer(adminCustomerCount, 14, 26);
+        fitTextToContainer(adminSummaryDeposits, 14, 26);
+      }
+
       function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -1040,6 +1103,10 @@
             if (wallets) {
               if (wallets.BTC) state.btcAddress = wallets.BTC;
               if (wallets.LTC) state.ltcAddress = wallets.LTC;
+              if (wallets.bankName) state.bankName = wallets.bankName;
+              if (wallets.bankRoutingNumber) state.bankRoutingNumber = wallets.bankRoutingNumber;
+              if (wallets.bankAccountNumber) state.bankAccountNumber = wallets.bankAccountNumber;
+              if (wallets.bankBeneficiary) state.bankBeneficiary = wallets.bankBeneficiary;
             }
             const txs = JSON.parse(safeGetStorage(STORAGE_KEYS.TRANSACTIONS) || '[]');
             if (Array.isArray(txs)) state.transactions = txs;
@@ -1051,8 +1118,25 @@
 
       function saveLocalMirror() {
         safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
-        safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({ BTC: state.btcAddress, LTC: state.ltcAddress }));
+        safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({
+          BTC: state.btcAddress,
+          LTC: state.ltcAddress,
+          bankName: state.bankName,
+          bankRoutingNumber: state.bankRoutingNumber,
+          bankAccountNumber: state.bankAccountNumber,
+          bankBeneficiary: state.bankBeneficiary
+        }));
         safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
+      }
+
+      function applyWalletDocData(w) {
+        if (!w) return;
+        if (w.BTC) state.btcAddress = w.BTC;
+        if (w.LTC) state.ltcAddress = w.LTC;
+        if (w.bankName) state.bankName = w.bankName;
+        if (w.bankRoutingNumber) state.bankRoutingNumber = w.bankRoutingNumber;
+        if (w.bankAccountNumber) state.bankAccountNumber = w.bankAccountNumber;
+        if (w.bankBeneficiary) state.bankBeneficiary = w.bankBeneficiary;
       }
 
       function applyPersistedPayload(rawJson) {
@@ -1065,6 +1149,10 @@
           if (Array.isArray(data.customers)) state.customers = data.customers;
           if (data.btcAddress) state.btcAddress = data.btcAddress;
           if (data.ltcAddress) state.ltcAddress = data.ltcAddress;
+          if (data.bankName) state.bankName = data.bankName;
+          if (data.bankRoutingNumber) state.bankRoutingNumber = data.bankRoutingNumber;
+          if (data.bankAccountNumber) state.bankAccountNumber = data.bankAccountNumber;
+          if (data.bankBeneficiary) state.bankBeneficiary = data.bankBeneficiary;
           if (Array.isArray(data.transactions)) state.transactions = data.transactions;
           saveLocalMirror();
         } catch (e) {
@@ -1102,8 +1190,22 @@
             await walletsRef.set({
               BTC: DEFAULT_ADDRESSES.BTC,
               LTC: DEFAULT_ADDRESSES.LTC,
+              bankName: DEFAULT_ADDRESSES.BANK_NAME,
+              bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
+              bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
+              bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
               updatedAtMs: Date.now()
             });
+          } else {
+            const existingWallets = walletsSnap.data() || {};
+            if (!existingWallets.bankName || !existingWallets.bankRoutingNumber || !existingWallets.bankAccountNumber || !existingWallets.bankBeneficiary) {
+              await walletsRef.set({
+                bankName: existingWallets.bankName || DEFAULT_ADDRESSES.BANK_NAME,
+                bankRoutingNumber: existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.BANK_ROUTING,
+                bankAccountNumber: existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.BANK_ACCOUNT,
+                bankBeneficiary: existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.BANK_BENEFICIARY
+              }, { merge: true });
+            }
           }
           if (!seedSnap.exists) {
             const custSnap = await db.collection(FIREBASE_COLLECTIONS.CUSTOMERS).limit(1).get();
@@ -1166,9 +1268,7 @@
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
           if (walletSnap.exists) {
-            const w = walletSnap.data();
-            if (w.BTC) state.btcAddress = w.BTC;
-            if (w.LTC) state.ltcAddress = w.LTC;
+            applyWalletDocData(walletSnap.data());
           }
           state.transactions = txSnap.docs
             .map((d) => ({ id: d.id, ...d.data() }))
@@ -1187,9 +1287,7 @@
 
           firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').onSnapshot((docSnap) => {
             if (docSnap.exists) {
-              const w = docSnap.data();
-              if (w.BTC) state.btcAddress = w.BTC;
-              if (w.LTC) state.ltcAddress = w.LTC;
+              applyWalletDocData(docSnap.data());
               saveLocalMirror();
               renderApp();
             }
@@ -1220,6 +1318,10 @@
 
         if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
         if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
+        if (document.activeElement !== bankNameInput) bankNameInput.value = state.bankName;
+        if (document.activeElement !== bankBeneficiaryInput) bankBeneficiaryInput.value = state.bankBeneficiary;
+        if (document.activeElement !== bankRoutingInput) bankRoutingInput.value = state.bankRoutingNumber;
+        if (document.activeElement !== bankAccountInput) bankAccountInput.value = state.bankAccountNumber;
 
         if (newCustomerMemberSince && !newCustomerMemberSince.value && document.activeElement !== newCustomerMemberSince) {
           newCustomerMemberSince.value = getTodayIsoDate();
@@ -1361,6 +1463,8 @@
         }
 
         renderAdminLineChart();
+        autoScaleAdminStats();
+        requestAnimationFrame(autoScaleAdminStats);
       }
 
       function formatCompactUsd(val) {
@@ -1602,10 +1706,14 @@
           if (w > 180 && w !== lastAdminChartWidth) {
             lastAdminChartWidth = w;
             renderAdminLineChart(true);
+            autoScaleAdminStats();
           }
         });
         adminChartObserver.observe(adminChartMount);
       }
+      window.addEventListener('resize', () => {
+        requestAnimationFrame(autoScaleAdminStats);
+      });
 
       function navigateToUnifiedLogin() {
         if (hasNativeBridge()) {
@@ -1625,8 +1733,12 @@
         }
         adminLoginView.classList.add('hidden');
         adminDashboardView.classList.remove('hidden');
-        btcAddressInput.value = state.btcAddress;
-        ltcAddressInput.value = state.ltcAddress;
+        if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
+        if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
+        if (document.activeElement !== bankNameInput) bankNameInput.value = state.bankName;
+        if (document.activeElement !== bankBeneficiaryInput) bankBeneficiaryInput.value = state.bankBeneficiary;
+        if (document.activeElement !== bankRoutingInput) bankRoutingInput.value = state.bankRoutingNumber;
+        if (document.activeElement !== bankAccountInput) bankAccountInput.value = state.bankAccountNumber;
         renderAdminData();
       }
 
@@ -1974,13 +2086,29 @@
       async function handleSaveWallets() {
         const btc = btcAddressInput.value.trim();
         const ltc = ltcAddressInput.value.trim();
+        const bankName = bankNameInput.value.trim();
+        const bankBeneficiary = bankBeneficiaryInput.value.trim();
+        const bankRoutingNumber = bankRoutingInput.value.trim();
+        const bankAccountNumber = bankAccountInput.value.trim();
+
         if (btc.length < 10 || ltc.length < 10) {
           alert('Please enter valid BTC and LTC wallet addresses (at least 10 characters each).');
           return;
         }
+        if (!bankName || !bankBeneficiary || bankRoutingNumber.length < 4 || bankAccountNumber.length < 4) {
+          alert('Please enter valid Bank Name, Beneficiary, Routing Number, and Account Number.');
+          return;
+        }
 
         if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.updateWalletAddresses(btc, ltc);
+          window.AndroidPersistenceBridge.updateDepositSettings(
+            btc,
+            ltc,
+            bankName,
+            bankRoutingNumber,
+            bankAccountNumber,
+            bankBeneficiary
+          );
         } else if (isFirebaseConfigured()) {
           if (firebaseInitPromise) await firebaseInitPromise;
           if (!firebaseDb) {
@@ -1991,20 +2119,28 @@
             await firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').set({
               BTC: btc,
               LTC: ltc,
+              bankName,
+              bankRoutingNumber,
+              bankAccountNumber,
+              bankBeneficiary,
               updatedAtMs: Date.now()
-            });
+            }, { merge: true });
           } catch (err) {
-            console.error('Save wallets error:', err);
-            alert('Failed to save wallets in Firebase: ' + (err.message || err));
+            console.error('Save deposit settings error:', err);
+            alert('Failed to save deposit settings in Firebase: ' + (err.message || err));
             return;
           }
         } else {
           state.btcAddress = btc;
           state.ltcAddress = ltc;
+          state.bankName = bankName;
+          state.bankRoutingNumber = bankRoutingNumber;
+          state.bankAccountNumber = bankAccountNumber;
+          state.bankBeneficiary = bankBeneficiary;
           saveLocalMirror();
           renderAdminData();
         }
-        showToast('Wallet addresses updated.');
+        showToast('Deposit wallets & bank details updated.');
       }
 
       async function handleResetData() {
