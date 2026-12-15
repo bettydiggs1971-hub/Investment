@@ -88,6 +88,7 @@
       background-position: right 12px center;
       text-overflow: ellipsis;
     }
+    input[type="date"].form-input { color-scheme: dark; }
     .form-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
     .password-toggle {
       position: absolute; right: 12px; color: var(--text-muted); font-size: 0.78rem;
@@ -180,12 +181,14 @@
       padding: 24px; max-width: 1160px; width: 100%; margin: 0 auto;
       display: flex; flex-direction: column; gap: 18px;
     }
-    .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
     .card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
-      min-width: 0;
+      min-width: 0; display: flex; flex-direction: column;
     }
+    .card-body-grow { flex: 1; display: flex; flex-direction: column; }
+    .card-body-grow .card-footer-btn { margin-top: auto; }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .card-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 180px; }
     .card-title-group > div { min-width: 0; flex: 1; }
@@ -508,7 +511,7 @@
             </div>
             <p class="card-desc">Issue email and password credentials for customer sign-in.</p>
 
-            <form id="createCustomerForm" novalidate>
+            <form id="createCustomerForm" class="card-body-grow" novalidate>
               <div class="form-group">
                 <label class="form-label" for="newCustomerName">Full Name</label>
                 <input id="newCustomerName" class="form-input" type="text" placeholder="e.g. Jordan Vance" />
@@ -521,7 +524,11 @@
                 <label class="form-label" for="newCustomerPassword">Password</label>
                 <input id="newCustomerPassword" class="form-input" type="text" placeholder="Create login password" />
               </div>
-              <button type="submit" id="createCustomerBtn" class="btn-amber">
+              <div class="form-group">
+                <label class="form-label" for="newCustomerMemberSince">Member Since</label>
+                <input id="newCustomerMemberSince" class="form-input tabular-nums" type="date" />
+              </div>
+              <button type="submit" id="createCustomerBtn" class="btn-amber card-footer-btn">
                 <span>Create Customer Account</span>
               </button>
             </form>
@@ -543,29 +550,126 @@
             </div>
             <p class="card-desc">Select an account and credit a USD deposit amount.</p>
 
-            <div class="form-group">
-              <label class="form-label" for="targetCustomerSelect">Customer Account</label>
-              <select id="targetCustomerSelect" class="form-input"></select>
-            </div>
-
-            <div class="input-row">
-              <div>
-                <label class="form-label" for="adminAmountInput">Amount (USD)</label>
-                <input id="adminAmountInput" class="form-input tabular-nums" type="number" min="0.01" step="0.01" placeholder="2500.00" />
+            <div class="card-body-grow">
+              <div class="form-group">
+                <label class="form-label" for="targetCustomerSelect">Customer Account</label>
+                <select id="targetCustomerSelect" class="form-input"></select>
               </div>
-              <div>
-                <label class="form-label" for="adminAssetSelect">Asset</label>
-                <select id="adminAssetSelect" class="form-input">
-                  <option value="BTC">BTC</option>
-                  <option value="LTC">LTC</option>
-                  <option value="USD">USD</option>
-                </select>
-              </div>
-            </div>
 
-            <button type="button" id="updateBalanceBtn" class="btn-emerald">
-              <span>Update Balance</span>
-            </button>
+              <div class="input-row">
+                <div>
+                  <label class="form-label" for="adminAmountInput">Amount (USD)</label>
+                  <input id="adminAmountInput" class="form-input tabular-nums" type="number" min="0.01" step="0.01" placeholder="2500.00" />
+                </div>
+                <div>
+                  <label class="form-label" for="adminAssetSelect">Asset</label>
+                  <select id="adminAssetSelect" class="form-input">
+                    <option value="BTC">BTC</option>
+                    <option value="LTC">LTC</option>
+                    <option value="USD">USD</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="updateBalanceBtn" class="btn-emerald card-footer-btn">
+                <span>Update Balance</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ACCOUNT IDENTITY & MATURITY SETTINGS -->
+        <div class="admin-grid">
+          <!-- 3. ACCOUNT TYPE, NUMBER & MEMBER SINCE -->
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon card-icon-blue" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                </div>
+                <h3 class="card-title">Account Type &amp; Number</h3>
+              </div>
+              <span class="pill-badge pill-blue">Account Identity</span>
+            </div>
+            <p class="card-desc">Manage the client account type, full account number (masked on overview), and member since date.</p>
+
+            <div class="card-body-grow">
+              <div class="form-group">
+                <label class="form-label" for="identityCustomerSelect">Customer Account</label>
+                <select id="identityCustomerSelect" class="form-input"></select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="adminAccountTypeInput">Account Type</label>
+                <input id="adminAccountTypeInput" class="form-input" type="text" list="accountTypeOptions" placeholder="e.g. ADV BROKERAGE" />
+                <datalist id="accountTypeOptions">
+                  <option value="ADV BROKERAGE"></option>
+                  <option value="INDIVIDUAL BROKERAGE"></option>
+                  <option value="IRA RETIREMENT"></option>
+                  <option value="JOINT BROKERAGE"></option>
+                  <option value="PREMIER WEALTH"></option>
+                </datalist>
+              </div>
+
+              <div class="admin-grid" style="margin-bottom: 14px; gap: 10px;">
+                <div>
+                  <label class="form-label" for="adminAccountNumberInput">Account Number</label>
+                  <input id="adminAccountNumberInput" class="form-input tabular-nums" type="text" placeholder="849201944082" style="font-family: var(--font-mono);" />
+                </div>
+                <div>
+                  <label class="form-label" for="adminMemberSinceInput">Member Since</label>
+                  <input id="adminMemberSinceInput" class="form-input tabular-nums" type="date" />
+                </div>
+              </div>
+
+              <button type="button" id="saveAccountIdentityBtn" class="btn-blue card-footer-btn">
+                <span>Save Account Details</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 4. MATURITY AMOUNT & MATURITY DATE SETTINGS -->
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon card-icon-blue" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </div>
+                <h3 class="card-title">Maturity Settings</h3>
+              </div>
+              <span class="pill-badge pill-blue">Maturity Schedule</span>
+            </div>
+            <p class="card-desc">Set the Maturity Amount and Maturity Date displayed beside the customer balance.</p>
+
+            <div class="card-body-grow">
+              <div class="form-group">
+                <label class="form-label" for="maturityCustomerSelect">Customer Account</label>
+                <select id="maturityCustomerSelect" class="form-input"></select>
+              </div>
+
+              <div class="admin-grid" style="margin-bottom: 14px; gap: 10px;">
+                <div>
+                  <label class="form-label" for="adminMaturityAmountInput">Maturity Amount (USD)</label>
+                  <input id="adminMaturityAmountInput" class="form-input tabular-nums" type="number" min="0" step="0.01" placeholder="25000.00" />
+                </div>
+                <div>
+                  <label class="form-label" for="adminMaturityDateInput">Maturity Date</label>
+                  <input id="adminMaturityDateInput" class="form-input tabular-nums" type="date" />
+                </div>
+              </div>
+
+              <button type="button" id="saveMaturityBtn" class="btn-blue card-footer-btn">
+                <span>Save Maturity Details</span>
+              </button>
+            </div>
           </section>
         </div>
 
@@ -772,11 +876,23 @@
       const newCustomerName = document.getElementById('newCustomerName');
       const newCustomerEmail = document.getElementById('newCustomerEmail');
       const newCustomerPassword = document.getElementById('newCustomerPassword');
+      const newCustomerMemberSince = document.getElementById('newCustomerMemberSince');
 
       const targetCustomerSelect = document.getElementById('targetCustomerSelect');
       const adminAmountInput = document.getElementById('adminAmountInput');
       const adminAssetSelect = document.getElementById('adminAssetSelect');
       const updateBalanceBtn = document.getElementById('updateBalanceBtn');
+
+      const identityCustomerSelect = document.getElementById('identityCustomerSelect');
+      const adminAccountTypeInput = document.getElementById('adminAccountTypeInput');
+      const adminAccountNumberInput = document.getElementById('adminAccountNumberInput');
+      const adminMemberSinceInput = document.getElementById('adminMemberSinceInput');
+      const saveAccountIdentityBtn = document.getElementById('saveAccountIdentityBtn');
+
+      const maturityCustomerSelect = document.getElementById('maturityCustomerSelect');
+      const adminMaturityAmountInput = document.getElementById('adminMaturityAmountInput');
+      const adminMaturityDateInput = document.getElementById('adminMaturityDateInput');
+      const saveMaturityBtn = document.getElementById('saveMaturityBtn');
 
       const btcAddressInput = document.getElementById('btcAddressInput');
       const ltcAddressInput = document.getElementById('ltcAddressInput');
@@ -818,6 +934,46 @@
         });
       }
 
+      function formatMaturityDateDisplay(dateStr) {
+        const clean = String(dateStr || '').trim();
+        if (!clean) return 'Not Set';
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (isoMatch) {
+          const year = Number(isoMatch[1]);
+          const month = Number(isoMatch[2]) - 1;
+          const day = Number(isoMatch[3]);
+          const localDate = new Date(year, month, day);
+          if (!Number.isNaN(localDate.getTime())) {
+            return localDate.toLocaleDateString('en-US', {
+              month: 'short', day: 'numeric', year: 'numeric'
+            });
+          }
+        }
+        return clean;
+      }
+
+      function formatMemberSinceDisplay(dateStr) {
+        const clean = String(dateStr || '').trim();
+        if (!clean) return '11/12/2026';
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (isoMatch) {
+          return `${isoMatch[2]}/${isoMatch[3]}/${isoMatch[1]}`;
+        }
+        return clean;
+      }
+
+      function generateAccountNumber() {
+        return '8492' + String(Math.floor(10000000 + Math.random() * 90000000));
+      }
+
+      function getTodayIsoDate() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
       function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -849,7 +1005,12 @@
             fullName: 'Jordan Vance',
             email: 'demo@meridiancapital.com',
             password: 'DemoUser#2026',
-            balance: 14850.00
+            balance: 14850.00,
+            maturityAmount: 0,
+            maturityDate: '',
+            accountType: 'ADV BROKERAGE',
+            accountNumber: '849201944082',
+            memberSince: '2026-11-12'
           }];
           const demoTxs = [{
             id: 'tx-demo-001',
@@ -954,6 +1115,11 @@
                 email: 'demo@meridiancapital.com',
                 password: 'DemoUser#2026',
                 balance: 14850.00,
+                maturityAmount: 0,
+                maturityDate: '',
+                accountType: 'ADV BROKERAGE',
+                accountNumber: '849201944082',
+                memberSince: '2026-11-12',
                 createdAtMs: Date.now()
               });
               batch.set(db.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).doc('tx-demo-001'), {
@@ -1055,49 +1221,96 @@
         if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
         if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
 
+        if (newCustomerMemberSince && !newCustomerMemberSince.value && document.activeElement !== newCustomerMemberSince) {
+          newCustomerMemberSince.value = getTodayIsoDate();
+        }
+
         const prevSelected = targetCustomerSelect.value;
+        const prevIdentitySelected = identityCustomerSelect.value;
+        const prevMaturitySelected = maturityCustomerSelect.value;
         if (state.customers.length === 0) {
           targetCustomerSelect.innerHTML = '<option value="">Create a customer account first</option>';
+          identityCustomerSelect.innerHTML = '<option value="">Create a customer account first</option>';
+          maturityCustomerSelect.innerHTML = '<option value="">Create a customer account first</option>';
+          if (document.activeElement !== adminAccountTypeInput) adminAccountTypeInput.value = '';
+          if (document.activeElement !== adminAccountNumberInput) adminAccountNumberInput.value = '';
+          if (document.activeElement !== adminMemberSinceInput) adminMemberSinceInput.value = '';
+          if (document.activeElement !== adminMaturityAmountInput) adminMaturityAmountInput.value = '';
+          if (document.activeElement !== adminMaturityDateInput) adminMaturityDateInput.value = '';
         } else {
-          targetCustomerSelect.innerHTML = state.customers.map((c) => `
+          const customerOptionsHtml = state.customers.map((c) => `
             <option value="${escapeHtml(c.id)}">${escapeHtml(c.fullName)} (${escapeHtml(c.email)}) - ${escapeHtml(formatCurrency(c.balance))}</option>
           `).join('');
+          targetCustomerSelect.innerHTML = customerOptionsHtml;
+          identityCustomerSelect.innerHTML = customerOptionsHtml;
+          maturityCustomerSelect.innerHTML = customerOptionsHtml;
           if (state.customers.some((c) => c.id === prevSelected)) {
             targetCustomerSelect.value = prevSelected;
           }
+          if (state.customers.some((c) => c.id === prevIdentitySelected)) {
+            identityCustomerSelect.value = prevIdentitySelected;
+          }
+          if (state.customers.some((c) => c.id === prevMaturitySelected)) {
+            maturityCustomerSelect.value = prevMaturitySelected;
+          }
+          populateIdentityInputsFromSelection(false);
+          populateMaturityInputsFromSelection(false);
         }
 
         if (!state.customers.length) {
           adminCustomersMount.innerHTML = '<div class="empty-state">No customer accounts created yet.</div>';
         } else {
-          const custTableRows = state.customers.map((c) => `
+          const custTableRows = state.customers.map((c) => {
+            const acctType = (c.accountType && String(c.accountType).trim()) || 'ADV BROKERAGE';
+            const acctNum = (c.accountNumber && String(c.accountNumber).trim()) || '849201944082';
+            const memberSinceText = formatMemberSinceDisplay(c.memberSince);
+            return `
             <tr>
-              <td><strong>${escapeHtml(c.fullName)}</strong></td>
-              <td>${escapeHtml(c.email)}</td>
+              <td>
+                <div><strong>${escapeHtml(c.fullName)}</strong></div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(c.email)}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">${escapeHtml(acctType)}</div>
+                <div class="tabular-nums" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-secondary);">${escapeHtml(acctNum)}</div>
+              </td>
+              <td class="tabular-nums" style="color: var(--text-secondary); white-space: nowrap;">${escapeHtml(memberSinceText)}</td>
               <td style="font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(c.password)}</td>
               <td class="tabular-nums" style="font-weight: 700; color: var(--emerald);">${escapeHtml(formatCurrency(c.balance))}</td>
+              <td class="tabular-nums">
+                <div style="font-weight: 600;">${escapeHtml(formatCurrency(c.maturityAmount || 0))}</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">${escapeHtml(formatMaturityDateDisplay(c.maturityDate))}</div>
+              </td>
               <td><button type="button" class="btn-danger-outline btn-delete-customer" data-id="${escapeHtml(c.id)}">Delete</button></td>
             </tr>
-          `).join('');
+          `;
+          }).join('');
 
-          const custCardRows = state.customers.map((c) => `
+          const custCardRows = state.customers.map((c) => {
+            const acctType = (c.accountType && String(c.accountType).trim()) || 'ADV BROKERAGE';
+            const acctNum = (c.accountNumber && String(c.accountNumber).trim()) || '849201944082';
+            const memberSinceText = formatMemberSinceDisplay(c.memberSince);
+            return `
             <div class="record-card">
               <div class="record-row-top">
                 <div class="record-title">${escapeHtml(c.fullName)}</div>
                 <div class="record-amount tabular-nums">${escapeHtml(formatCurrency(c.balance))}</div>
               </div>
               <div class="record-sub">${escapeHtml(c.email)}</div>
+              <div class="record-sub tabular-nums" style="font-family: var(--font-mono);">${escapeHtml(acctType)} &bull; ${escapeHtml(acctNum)}</div>
+              <div class="record-sub tabular-nums">Member Since: ${escapeHtml(memberSinceText)} &bull; Maturity: ${escapeHtml(formatCurrency(c.maturityAmount || 0))} (${escapeHtml(formatMaturityDateDisplay(c.maturityDate))})</div>
               <div class="record-footer">
                 <span class="record-meta-chip">PW: ${escapeHtml(c.password)}</span>
                 <button type="button" class="btn-danger-outline btn-delete-customer" data-id="${escapeHtml(c.id)}">Delete</button>
               </div>
             </div>
-          `).join('');
+          `;
+          }).join('');
 
           adminCustomersMount.innerHTML = `
             <div class="desktop-table-wrap">
               <table>
-                <thead><tr><th>Full Name</th><th>Email</th><th>Password</th><th>Balance</th><th>Action</th></tr></thead>
+                <thead><tr><th>Client</th><th>Account</th><th>Member Since</th><th>Password</th><th>Balance</th><th>Maturity</th><th>Action</th></tr></thead>
                 <tbody>${custTableRows}</tbody>
               </table>
             </div>
@@ -1435,6 +1648,9 @@
         const fullName = newCustomerName.value.trim();
         const email = newCustomerEmail.value.trim();
         const password = newCustomerPassword.value.trim();
+        const memberSince = (newCustomerMemberSince && newCustomerMemberSince.value.trim()) || getTodayIsoDate();
+        const accountType = 'ADV BROKERAGE';
+        const accountNumber = generateAccountNumber();
 
         if (!fullName || !email || !password) {
           alert('Please enter customer name, email, and password.');
@@ -1447,7 +1663,7 @@
         }
 
         if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.createCustomer(fullName, email, password);
+          window.AndroidPersistenceBridge.createCustomer(fullName, email, password, memberSince);
         } else if (isFirebaseConfigured()) {
           if (firebaseInitPromise) await firebaseInitPromise;
           if (!firebaseDb) {
@@ -1462,6 +1678,11 @@
               email,
               password,
               balance: 0,
+              maturityAmount: 0,
+              maturityDate: '',
+              accountType,
+              accountNumber,
+              memberSince,
               createdAtMs: Date.now()
             });
           } catch (err) {
@@ -1475,7 +1696,12 @@
             fullName,
             email,
             password,
-            balance: 0
+            balance: 0,
+            maturityAmount: 0,
+            maturityDate: '',
+            accountType,
+            accountNumber,
+            memberSince
           });
           saveLocalMirror();
           renderAdminData();
@@ -1484,6 +1710,7 @@
         newCustomerName.value = '';
         newCustomerEmail.value = '';
         newCustomerPassword.value = '';
+        if (newCustomerMemberSince) newCustomerMemberSince.value = getTodayIsoDate();
         showToast(`Customer account created for ${email}.`);
       }
 
@@ -1594,6 +1821,156 @@
         showToast(`Credited ${formatCurrency(amount)} (${asset}).`);
       }
 
+      function populateIdentityInputsFromSelection(forceUpdate) {
+        const customerId = identityCustomerSelect.value;
+        const target = state.customers.find((c) => c.id === customerId) || null;
+        if (!target) {
+          if (forceUpdate || document.activeElement !== adminAccountTypeInput) adminAccountTypeInput.value = '';
+          if (forceUpdate || document.activeElement !== adminAccountNumberInput) adminAccountNumberInput.value = '';
+          if (forceUpdate || document.activeElement !== adminMemberSinceInput) adminMemberSinceInput.value = '';
+          return;
+        }
+        if (forceUpdate || document.activeElement !== adminAccountTypeInput) {
+          adminAccountTypeInput.value = (target.accountType && String(target.accountType).trim()) || 'ADV BROKERAGE';
+        }
+        if (forceUpdate || document.activeElement !== adminAccountNumberInput) {
+          adminAccountNumberInput.value = (target.accountNumber && String(target.accountNumber).trim()) || '849201944082';
+        }
+        if (forceUpdate || document.activeElement !== adminMemberSinceInput) {
+          adminMemberSinceInput.value = (target.memberSince && String(target.memberSince).trim()) || '2026-11-12';
+        }
+      }
+
+      async function handleSaveAccountIdentity() {
+        const customerId = identityCustomerSelect.value;
+        if (!customerId) {
+          alert('Please create and select a customer account first.');
+          return;
+        }
+
+        const accountType = adminAccountTypeInput.value.trim().toUpperCase();
+        const accountNumber = adminAccountNumberInput.value.trim();
+        const memberSince = adminMemberSinceInput.value.trim();
+
+        if (!accountType) {
+          alert('Please enter an Account Type (e.g. ADV BROKERAGE).');
+          adminAccountTypeInput.focus();
+          return;
+        }
+        if (accountNumber.length < 4) {
+          alert('Please enter an Account Number with at least 4 characters.');
+          adminAccountNumberInput.focus();
+          return;
+        }
+        if (!memberSince) {
+          alert('Please select a Member Since date.');
+          adminMemberSinceInput.focus();
+          return;
+        }
+
+        if (hasNativeBridge()) {
+          window.AndroidPersistenceBridge.updateCustomerIdentity(customerId, accountType, accountNumber, memberSince);
+        } else if (isFirebaseConfigured()) {
+          if (firebaseInitPromise) await firebaseInitPromise;
+          if (!firebaseDb) {
+            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
+            return;
+          }
+          try {
+            await firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(customerId).update({
+              accountType,
+              accountNumber,
+              memberSince,
+              updatedAtMs: Date.now()
+            });
+          } catch (err) {
+            console.error('Save account details error:', err);
+            alert('Failed to update account details in Firebase: ' + (err.message || err));
+            return;
+          }
+        } else {
+          const target = state.customers.find((c) => c.id === customerId);
+          if (!target) return;
+          target.accountType = accountType;
+          target.accountNumber = accountNumber;
+          target.memberSince = memberSince;
+          saveLocalMirror();
+          renderAdminData();
+        }
+
+        showToast(`Account details updated (${accountType}).`);
+      }
+
+      function populateMaturityInputsFromSelection(forceUpdate) {
+        const customerId = maturityCustomerSelect.value;
+        const target = state.customers.find((c) => c.id === customerId) || null;
+        if (!target) {
+          if (forceUpdate || document.activeElement !== adminMaturityAmountInput) {
+            adminMaturityAmountInput.value = '';
+          }
+          if (forceUpdate || document.activeElement !== adminMaturityDateInput) {
+            adminMaturityDateInput.value = '';
+          }
+          return;
+        }
+        if (forceUpdate || document.activeElement !== adminMaturityAmountInput) {
+          const amt = Number(target.maturityAmount) || 0;
+          adminMaturityAmountInput.value = amt > 0 ? amt.toFixed(2) : '';
+        }
+        if (forceUpdate || document.activeElement !== adminMaturityDateInput) {
+          adminMaturityDateInput.value = target.maturityDate ? String(target.maturityDate) : '';
+        }
+      }
+
+      async function handleSaveMaturity() {
+        const customerId = maturityCustomerSelect.value;
+        if (!customerId) {
+          alert('Please create and select a customer account first.');
+          return;
+        }
+
+        const rawAmount = adminMaturityAmountInput.value.trim();
+        const parsedAmount = rawAmount === '' ? 0 : parseFloat(rawAmount);
+        if (Number.isNaN(parsedAmount) || parsedAmount < 0) {
+          alert('Please enter a valid non-negative maturity amount.');
+          adminMaturityAmountInput.focus();
+          return;
+        }
+
+        const maturityAmount = Number(parsedAmount.toFixed(2));
+        const maturityDate = adminMaturityDateInput.value.trim();
+
+        if (hasNativeBridge()) {
+          window.AndroidPersistenceBridge.updateCustomerMaturity(customerId, maturityAmount, maturityDate);
+        } else if (isFirebaseConfigured()) {
+          if (firebaseInitPromise) await firebaseInitPromise;
+          if (!firebaseDb) {
+            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
+            return;
+          }
+          try {
+            await firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(customerId).update({
+              maturityAmount,
+              maturityDate,
+              updatedAtMs: Date.now()
+            });
+          } catch (err) {
+            console.error('Save maturity error:', err);
+            alert('Failed to update maturity details in Firebase: ' + (err.message || err));
+            return;
+          }
+        } else {
+          const target = state.customers.find((c) => c.id === customerId);
+          if (!target) return;
+          target.maturityAmount = maturityAmount;
+          target.maturityDate = maturityDate;
+          saveLocalMirror();
+          renderAdminData();
+        }
+
+        showToast(`Maturity updated (${formatCurrency(maturityAmount)}).`);
+      }
+
       async function handleSaveWallets() {
         const btc = btcAddressInput.value.trim();
         const ltc = ltcAddressInput.value.trim();
@@ -1671,6 +2048,10 @@
       adminLogoutBtn.addEventListener('click', handleAdminLogout);
       createCustomerForm.addEventListener('submit', handleCreateCustomer);
       updateBalanceBtn.addEventListener('click', handleUpdateBalance);
+      identityCustomerSelect.addEventListener('change', () => populateIdentityInputsFromSelection(true));
+      saveAccountIdentityBtn.addEventListener('click', handleSaveAccountIdentity);
+      maturityCustomerSelect.addEventListener('change', () => populateMaturityInputsFromSelection(true));
+      saveMaturityBtn.addEventListener('click', handleSaveMaturity);
       saveWalletsBtn.addEventListener('click', handleSaveWallets);
       resetDataBtn.addEventListener('click', handleResetData);
 
