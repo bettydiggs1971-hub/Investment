@@ -716,22 +716,22 @@
           </div>
         </section>
 
-        <!-- EDIT DEPOSIT WALLETS & BANK TRANSFER DETAILS -->
+        <!-- EDIT CRYPTO WALLETS -->
         <section class="card">
           <div class="card-header">
             <div class="card-title-group">
-              <div class="card-icon card-icon-blue" aria-hidden="true">
+              <div class="card-icon" aria-hidden="true">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
                   <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
                   <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
                 </svg>
               </div>
-              <h3 class="card-title">Deposit &amp; Funding Details</h3>
+              <h3 class="card-title">Crypto Wallet Addresses</h3>
             </div>
-            <span class="pill-badge pill-blue">BTC, LTC &amp; Wire/ACH</span>
+            <span class="pill-badge pill-amber">BTC &amp; LTC</span>
           </div>
-          <p class="card-desc">Update active crypto wallet addresses and Domestic Wire Transfer or ACH Transfer bank details shown to customers.</p>
+          <p class="card-desc">Update active cryptocurrency deposit addresses shown on the customer dashboard.</p>
 
           <div class="admin-grid" style="margin-bottom: 14px;">
             <div>
@@ -744,32 +744,101 @@
             </div>
           </div>
 
-          <div style="padding-top: 14px; border-top: 1px solid var(--border-subtle); margin-bottom: 14px;">
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 10px;">Domestic Wire Transfer or ACH Transfer</div>
-            <div class="admin-grid" style="gap: 12px;">
-              <div>
-                <label class="form-label" for="bankNameInput">Bank Name</label>
-                <input id="bankNameInput" class="form-input" type="text" placeholder="e.g. Meridian Custody Bank, N.A." />
-              </div>
-              <div>
-                <label class="form-label" for="bankBeneficiaryInput">Beneficiary</label>
-                <input id="bankBeneficiaryInput" class="form-input" type="text" placeholder="e.g. Meridian Capital Custody LLC" />
-              </div>
-              <div>
-                <label class="form-label" for="bankRoutingInput">Routing Number</label>
-                <input id="bankRoutingInput" class="form-input tabular-nums" type="text" placeholder="021000021" style="font-family: var(--font-mono); font-size: 0.85rem;" />
-              </div>
-              <div>
-                <label class="form-label" for="bankAccountInput">Account Number</label>
-                <input id="bankAccountInput" class="form-input tabular-nums" type="text" placeholder="482910447820" style="font-family: var(--font-mono); font-size: 0.85rem;" />
-              </div>
-            </div>
-          </div>
-
-          <button type="button" id="saveWalletsBtn" class="btn-blue">
-            <span>Save Deposit Methods</span>
+          <button type="button" id="saveWalletsBtn" class="btn-amber">
+            <span>Save Wallet Addresses</span>
           </button>
         </section>
+
+        <!-- SEPARATE DOMESTIC WIRE & ACH TRANSFER CARDS -->
+        <div class="admin-grid">
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon card-icon-blue" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M3 10h18"></path>
+                    <path d="M5 6l7-3 7 3"></path>
+                    <path d="M4 10v11"></path>
+                    <path d="M20 10v11"></path>
+                    <path d="M8 14v3"></path>
+                    <path d="M12 14v3"></path>
+                    <path d="M16 14v3"></path>
+                  </svg>
+                </div>
+                <h3 class="card-title">Domestic Wire Transfer</h3>
+              </div>
+              <span class="pill-badge pill-blue">Fedwire USD</span>
+            </div>
+            <p class="card-desc">Configure dedicated Fedwire custody instructions displayed in the customer Wire Transfer card.</p>
+
+            <div class="card-body-grow" style="gap: 12px;">
+              <div>
+                <label class="form-label" for="wireBankNameInput">Bank Name</label>
+                <input id="wireBankNameInput" class="form-input" type="text" placeholder="e.g. Meridian Custody Bank, N.A." />
+              </div>
+              <div>
+                <label class="form-label" for="wireBeneficiaryInput">Beneficiary</label>
+                <input id="wireBeneficiaryInput" class="form-input" type="text" placeholder="e.g. Meridian Capital Custody LLC" />
+              </div>
+              <div>
+                <label class="form-label" for="wireRoutingInput">Wire Routing Number</label>
+                <input id="wireRoutingInput" class="form-input tabular-nums" type="text" placeholder="021000021" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+              <div style="margin-bottom: 4px;">
+                <label class="form-label" for="wireAccountInput">Account Number</label>
+                <input id="wireAccountInput" class="form-input tabular-nums" type="text" placeholder="482910447820" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+              <button type="button" id="saveWireBtn" class="btn-blue card-footer-btn">
+                <span>Save Wire Details</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon card-icon-emerald" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M3 10h18"></path>
+                    <path d="M5 6l7-3 7 3"></path>
+                    <path d="M4 10v11"></path>
+                    <path d="M20 10v11"></path>
+                    <path d="M8 14v3"></path>
+                    <path d="M12 14v3"></path>
+                    <path d="M16 14v3"></path>
+                  </svg>
+                </div>
+                <h3 class="card-title">ACH Transfer</h3>
+              </div>
+              <span class="pill-badge pill-emerald">ACH Clearing</span>
+            </div>
+            <p class="card-desc">Configure dedicated ACH clearing instructions displayed in the customer ACH Transfer card.</p>
+
+            <div class="card-body-grow" style="gap: 12px;">
+              <div>
+                <label class="form-label" for="achBankNameInput">Bank Name</label>
+                <input id="achBankNameInput" class="form-input" type="text" placeholder="e.g. Meridian Clearing Bank, N.A." />
+              </div>
+              <div>
+                <label class="form-label" for="achBeneficiaryInput">Beneficiary</label>
+                <input id="achBeneficiaryInput" class="form-input" type="text" placeholder="e.g. Meridian Capital Custody LLC" />
+              </div>
+              <div>
+                <label class="form-label" for="achRoutingInput">ACH Routing Number</label>
+                <input id="achRoutingInput" class="form-input tabular-nums" type="text" placeholder="026009593" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+              <div style="margin-bottom: 4px;">
+                <label class="form-label" for="achAccountInput">Account Number</label>
+                <input id="achAccountInput" class="form-input tabular-nums" type="text" placeholder="482910449105" style="font-family: var(--font-mono); font-size: 0.85rem;" />
+              </div>
+              <button type="button" id="saveAchBtn" class="btn-emerald card-footer-btn">
+                <span>Save ACH Details</span>
+              </button>
+            </div>
+          </section>
+        </div>
 
         <!-- CUSTOMER ACCOUNTS DIRECTORY -->
         <section class="card">
@@ -845,10 +914,14 @@
       const DEFAULT_ADDRESSES = {
         BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
         LTC: 'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el',
-        BANK_NAME: 'Meridian Custody Bank, N.A.',
-        BANK_ROUTING: '021000021',
-        BANK_ACCOUNT: '482910447820',
-        BANK_BENEFICIARY: 'Meridian Capital Custody LLC'
+        WIRE_BANK_NAME: 'Meridian Custody Bank, N.A.',
+        WIRE_ROUTING: '021000021',
+        WIRE_ACCOUNT: '482910447820',
+        WIRE_BENEFICIARY: 'Meridian Capital Custody LLC',
+        ACH_BANK_NAME: 'Meridian Clearing Bank, N.A.',
+        ACH_ROUTING: '026009593',
+        ACH_ACCOUNT: '482910449105',
+        ACH_BENEFICIARY: 'Meridian Capital Custody LLC'
       };
 
       const STORAGE_KEYS = {
@@ -877,10 +950,14 @@
         customers: [],
         btcAddress: DEFAULT_ADDRESSES.BTC,
         ltcAddress: DEFAULT_ADDRESSES.LTC,
-        bankName: DEFAULT_ADDRESSES.BANK_NAME,
-        bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
-        bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
-        bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
+        wireBankName: DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+        wireRoutingNumber: DEFAULT_ADDRESSES.WIRE_ROUTING,
+        wireAccountNumber: DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+        wireBeneficiary: DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+        achBankName: DEFAULT_ADDRESSES.ACH_BANK_NAME,
+        achRoutingNumber: DEFAULT_ADDRESSES.ACH_ROUTING,
+        achAccountNumber: DEFAULT_ADDRESSES.ACH_ACCOUNT,
+        achBeneficiary: DEFAULT_ADDRESSES.ACH_BENEFICIARY,
         transactions: []
       };
 
@@ -931,11 +1008,17 @@
 
       const btcAddressInput = document.getElementById('btcAddressInput');
       const ltcAddressInput = document.getElementById('ltcAddressInput');
-      const bankNameInput = document.getElementById('bankNameInput');
-      const bankBeneficiaryInput = document.getElementById('bankBeneficiaryInput');
-      const bankRoutingInput = document.getElementById('bankRoutingInput');
-      const bankAccountInput = document.getElementById('bankAccountInput');
       const saveWalletsBtn = document.getElementById('saveWalletsBtn');
+      const wireBankNameInput = document.getElementById('wireBankNameInput');
+      const wireBeneficiaryInput = document.getElementById('wireBeneficiaryInput');
+      const wireRoutingInput = document.getElementById('wireRoutingInput');
+      const wireAccountInput = document.getElementById('wireAccountInput');
+      const saveWireBtn = document.getElementById('saveWireBtn');
+      const achBankNameInput = document.getElementById('achBankNameInput');
+      const achBeneficiaryInput = document.getElementById('achBeneficiaryInput');
+      const achRoutingInput = document.getElementById('achRoutingInput');
+      const achAccountInput = document.getElementById('achAccountInput');
+      const saveAchBtn = document.getElementById('saveAchBtn');
       const resetDataBtn = document.getElementById('resetDataBtn');
       const adminCustomersMount = document.getElementById('adminCustomersMount');
       const adminTransactionsMount = document.getElementById('adminTransactionsMount');
@@ -1101,12 +1184,7 @@
             if (Array.isArray(customers)) state.customers = customers;
             const wallets = JSON.parse(safeGetStorage(STORAGE_KEYS.WALLETS) || 'null');
             if (wallets) {
-              if (wallets.BTC) state.btcAddress = wallets.BTC;
-              if (wallets.LTC) state.ltcAddress = wallets.LTC;
-              if (wallets.bankName) state.bankName = wallets.bankName;
-              if (wallets.bankRoutingNumber) state.bankRoutingNumber = wallets.bankRoutingNumber;
-              if (wallets.bankAccountNumber) state.bankAccountNumber = wallets.bankAccountNumber;
-              if (wallets.bankBeneficiary) state.bankBeneficiary = wallets.bankBeneficiary;
+              applyWalletDocData(wallets);
             }
             const txs = JSON.parse(safeGetStorage(STORAGE_KEYS.TRANSACTIONS) || '[]');
             if (Array.isArray(txs)) state.transactions = txs;
@@ -1121,10 +1199,14 @@
         safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({
           BTC: state.btcAddress,
           LTC: state.ltcAddress,
-          bankName: state.bankName,
-          bankRoutingNumber: state.bankRoutingNumber,
-          bankAccountNumber: state.bankAccountNumber,
-          bankBeneficiary: state.bankBeneficiary
+          wireBankName: state.wireBankName,
+          wireRoutingNumber: state.wireRoutingNumber,
+          wireAccountNumber: state.wireAccountNumber,
+          wireBeneficiary: state.wireBeneficiary,
+          achBankName: state.achBankName,
+          achRoutingNumber: state.achRoutingNumber,
+          achAccountNumber: state.achAccountNumber,
+          achBeneficiary: state.achBeneficiary
         }));
         safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
       }
@@ -1133,10 +1215,14 @@
         if (!w) return;
         if (w.BTC) state.btcAddress = w.BTC;
         if (w.LTC) state.ltcAddress = w.LTC;
-        if (w.bankName) state.bankName = w.bankName;
-        if (w.bankRoutingNumber) state.bankRoutingNumber = w.bankRoutingNumber;
-        if (w.bankAccountNumber) state.bankAccountNumber = w.bankAccountNumber;
-        if (w.bankBeneficiary) state.bankBeneficiary = w.bankBeneficiary;
+        if (w.wireBankName || w.bankName) state.wireBankName = w.wireBankName || w.bankName;
+        if (w.wireRoutingNumber || w.bankRoutingNumber) state.wireRoutingNumber = w.wireRoutingNumber || w.bankRoutingNumber;
+        if (w.wireAccountNumber || w.bankAccountNumber) state.wireAccountNumber = w.wireAccountNumber || w.bankAccountNumber;
+        if (w.wireBeneficiary || w.bankBeneficiary) state.wireBeneficiary = w.wireBeneficiary || w.bankBeneficiary;
+        if (w.achBankName) state.achBankName = w.achBankName;
+        if (w.achRoutingNumber) state.achRoutingNumber = w.achRoutingNumber;
+        if (w.achAccountNumber) state.achAccountNumber = w.achAccountNumber;
+        if (w.achBeneficiary) state.achBeneficiary = w.achBeneficiary;
       }
 
       function applyPersistedPayload(rawJson) {
@@ -1149,10 +1235,14 @@
           if (Array.isArray(data.customers)) state.customers = data.customers;
           if (data.btcAddress) state.btcAddress = data.btcAddress;
           if (data.ltcAddress) state.ltcAddress = data.ltcAddress;
-          if (data.bankName) state.bankName = data.bankName;
-          if (data.bankRoutingNumber) state.bankRoutingNumber = data.bankRoutingNumber;
-          if (data.bankAccountNumber) state.bankAccountNumber = data.bankAccountNumber;
-          if (data.bankBeneficiary) state.bankBeneficiary = data.bankBeneficiary;
+          if (data.wireBankName || data.bankName) state.wireBankName = data.wireBankName || data.bankName;
+          if (data.wireRoutingNumber || data.bankRoutingNumber) state.wireRoutingNumber = data.wireRoutingNumber || data.bankRoutingNumber;
+          if (data.wireAccountNumber || data.bankAccountNumber) state.wireAccountNumber = data.wireAccountNumber || data.bankAccountNumber;
+          if (data.wireBeneficiary || data.bankBeneficiary) state.wireBeneficiary = data.wireBeneficiary || data.bankBeneficiary;
+          if (data.achBankName) state.achBankName = data.achBankName;
+          if (data.achRoutingNumber) state.achRoutingNumber = data.achRoutingNumber;
+          if (data.achAccountNumber) state.achAccountNumber = data.achAccountNumber;
+          if (data.achBeneficiary) state.achBeneficiary = data.achBeneficiary;
           if (Array.isArray(data.transactions)) state.transactions = data.transactions;
           saveLocalMirror();
         } catch (e) {
@@ -1190,20 +1280,33 @@
             await walletsRef.set({
               BTC: DEFAULT_ADDRESSES.BTC,
               LTC: DEFAULT_ADDRESSES.LTC,
-              bankName: DEFAULT_ADDRESSES.BANK_NAME,
-              bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
-              bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
-              bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
+              wireBankName: DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+              wireRoutingNumber: DEFAULT_ADDRESSES.WIRE_ROUTING,
+              wireAccountNumber: DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+              wireBeneficiary: DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+              achBankName: DEFAULT_ADDRESSES.ACH_BANK_NAME,
+              achRoutingNumber: DEFAULT_ADDRESSES.ACH_ROUTING,
+              achAccountNumber: DEFAULT_ADDRESSES.ACH_ACCOUNT,
+              achBeneficiary: DEFAULT_ADDRESSES.ACH_BENEFICIARY,
               updatedAtMs: Date.now()
             });
           } else {
             const existingWallets = walletsSnap.data() || {};
-            if (!existingWallets.bankName || !existingWallets.bankRoutingNumber || !existingWallets.bankAccountNumber || !existingWallets.bankBeneficiary) {
+            if (
+              !existingWallets.wireBankName || !existingWallets.wireRoutingNumber ||
+              !existingWallets.wireAccountNumber || !existingWallets.wireBeneficiary ||
+              !existingWallets.achBankName || !existingWallets.achRoutingNumber ||
+              !existingWallets.achAccountNumber || !existingWallets.achBeneficiary
+            ) {
               await walletsRef.set({
-                bankName: existingWallets.bankName || DEFAULT_ADDRESSES.BANK_NAME,
-                bankRoutingNumber: existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.BANK_ROUTING,
-                bankAccountNumber: existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.BANK_ACCOUNT,
-                bankBeneficiary: existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.BANK_BENEFICIARY
+                wireBankName: existingWallets.wireBankName || existingWallets.bankName || DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+                wireRoutingNumber: existingWallets.wireRoutingNumber || existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.WIRE_ROUTING,
+                wireAccountNumber: existingWallets.wireAccountNumber || existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+                wireBeneficiary: existingWallets.wireBeneficiary || existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+                achBankName: existingWallets.achBankName || DEFAULT_ADDRESSES.ACH_BANK_NAME,
+                achRoutingNumber: existingWallets.achRoutingNumber || DEFAULT_ADDRESSES.ACH_ROUTING,
+                achAccountNumber: existingWallets.achAccountNumber || DEFAULT_ADDRESSES.ACH_ACCOUNT,
+                achBeneficiary: existingWallets.achBeneficiary || DEFAULT_ADDRESSES.ACH_BENEFICIARY
               }, { merge: true });
             }
           }
@@ -1318,10 +1421,14 @@
 
         if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
         if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
-        if (document.activeElement !== bankNameInput) bankNameInput.value = state.bankName;
-        if (document.activeElement !== bankBeneficiaryInput) bankBeneficiaryInput.value = state.bankBeneficiary;
-        if (document.activeElement !== bankRoutingInput) bankRoutingInput.value = state.bankRoutingNumber;
-        if (document.activeElement !== bankAccountInput) bankAccountInput.value = state.bankAccountNumber;
+        if (document.activeElement !== wireBankNameInput) wireBankNameInput.value = state.wireBankName;
+        if (document.activeElement !== wireBeneficiaryInput) wireBeneficiaryInput.value = state.wireBeneficiary;
+        if (document.activeElement !== wireRoutingInput) wireRoutingInput.value = state.wireRoutingNumber;
+        if (document.activeElement !== wireAccountInput) wireAccountInput.value = state.wireAccountNumber;
+        if (document.activeElement !== achBankNameInput) achBankNameInput.value = state.achBankName;
+        if (document.activeElement !== achBeneficiaryInput) achBeneficiaryInput.value = state.achBeneficiary;
+        if (document.activeElement !== achRoutingInput) achRoutingInput.value = state.achRoutingNumber;
+        if (document.activeElement !== achAccountInput) achAccountInput.value = state.achAccountNumber;
 
         if (newCustomerMemberSince && !newCustomerMemberSince.value && document.activeElement !== newCustomerMemberSince) {
           newCustomerMemberSince.value = getTodayIsoDate();
@@ -1735,10 +1842,14 @@
         adminDashboardView.classList.remove('hidden');
         if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
         if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
-        if (document.activeElement !== bankNameInput) bankNameInput.value = state.bankName;
-        if (document.activeElement !== bankBeneficiaryInput) bankBeneficiaryInput.value = state.bankBeneficiary;
-        if (document.activeElement !== bankRoutingInput) bankRoutingInput.value = state.bankRoutingNumber;
-        if (document.activeElement !== bankAccountInput) bankAccountInput.value = state.bankAccountNumber;
+        if (document.activeElement !== wireBankNameInput) wireBankNameInput.value = state.wireBankName;
+        if (document.activeElement !== wireBeneficiaryInput) wireBeneficiaryInput.value = state.wireBeneficiary;
+        if (document.activeElement !== wireRoutingInput) wireRoutingInput.value = state.wireRoutingNumber;
+        if (document.activeElement !== wireAccountInput) wireAccountInput.value = state.wireAccountNumber;
+        if (document.activeElement !== achBankNameInput) achBankNameInput.value = state.achBankName;
+        if (document.activeElement !== achBeneficiaryInput) achBeneficiaryInput.value = state.achBeneficiary;
+        if (document.activeElement !== achRoutingInput) achRoutingInput.value = state.achRoutingNumber;
+        if (document.activeElement !== achAccountInput) achAccountInput.value = state.achAccountNumber;
         renderAdminData();
       }
 
@@ -2086,29 +2197,14 @@
       async function handleSaveWallets() {
         const btc = btcAddressInput.value.trim();
         const ltc = ltcAddressInput.value.trim();
-        const bankName = bankNameInput.value.trim();
-        const bankBeneficiary = bankBeneficiaryInput.value.trim();
-        const bankRoutingNumber = bankRoutingInput.value.trim();
-        const bankAccountNumber = bankAccountInput.value.trim();
 
         if (btc.length < 10 || ltc.length < 10) {
           alert('Please enter valid BTC and LTC wallet addresses (at least 10 characters each).');
           return;
         }
-        if (!bankName || !bankBeneficiary || bankRoutingNumber.length < 4 || bankAccountNumber.length < 4) {
-          alert('Please enter valid Bank Name, Beneficiary, Routing Number, and Account Number.');
-          return;
-        }
 
         if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.updateDepositSettings(
-            btc,
-            ltc,
-            bankName,
-            bankRoutingNumber,
-            bankAccountNumber,
-            bankBeneficiary
-          );
+          window.AndroidPersistenceBridge.updateWalletAddresses(btc, ltc);
         } else if (isFirebaseConfigured()) {
           if (firebaseInitPromise) await firebaseInitPromise;
           if (!firebaseDb) {
@@ -2119,28 +2215,120 @@
             await firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').set({
               BTC: btc,
               LTC: ltc,
-              bankName,
-              bankRoutingNumber,
-              bankAccountNumber,
-              bankBeneficiary,
               updatedAtMs: Date.now()
             }, { merge: true });
           } catch (err) {
-            console.error('Save deposit settings error:', err);
-            alert('Failed to save deposit settings in Firebase: ' + (err.message || err));
+            console.error('Save wallet addresses error:', err);
+            alert('Failed to save wallet addresses in Firebase: ' + (err.message || err));
             return;
           }
         } else {
           state.btcAddress = btc;
           state.ltcAddress = ltc;
-          state.bankName = bankName;
-          state.bankRoutingNumber = bankRoutingNumber;
-          state.bankAccountNumber = bankAccountNumber;
-          state.bankBeneficiary = bankBeneficiary;
           saveLocalMirror();
           renderAdminData();
         }
-        showToast('Deposit wallets & bank details updated.');
+        showToast('BTC & LTC wallet addresses updated.');
+      }
+
+      async function handleSaveWire() {
+        const wireBankName = wireBankNameInput.value.trim();
+        const wireBeneficiary = wireBeneficiaryInput.value.trim();
+        const wireRoutingNumber = wireRoutingInput.value.trim();
+        const wireAccountNumber = wireAccountInput.value.trim();
+
+        if (!wireBankName || !wireBeneficiary || wireRoutingNumber.length < 4 || wireAccountNumber.length < 4) {
+          alert('Please enter valid Domestic Wire Bank Name, Beneficiary, Routing Number, and Account Number.');
+          return;
+        }
+
+        if (hasNativeBridge()) {
+          window.AndroidPersistenceBridge.updateWireDetails(
+            wireBankName,
+            wireRoutingNumber,
+            wireAccountNumber,
+            wireBeneficiary
+          );
+        } else if (isFirebaseConfigured()) {
+          if (firebaseInitPromise) await firebaseInitPromise;
+          if (!firebaseDb) {
+            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
+            return;
+          }
+          try {
+            await firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').set({
+              wireBankName,
+              wireRoutingNumber,
+              wireAccountNumber,
+              wireBeneficiary,
+              bankName: wireBankName,
+              bankRoutingNumber: wireRoutingNumber,
+              bankAccountNumber: wireAccountNumber,
+              bankBeneficiary: wireBeneficiary,
+              updatedAtMs: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error('Save Wire details error:', err);
+            alert('Failed to save Wire details in Firebase: ' + (err.message || err));
+            return;
+          }
+        } else {
+          state.wireBankName = wireBankName;
+          state.wireRoutingNumber = wireRoutingNumber;
+          state.wireAccountNumber = wireAccountNumber;
+          state.wireBeneficiary = wireBeneficiary;
+          saveLocalMirror();
+          renderAdminData();
+        }
+        showToast('Domestic Wire Transfer details updated.');
+      }
+
+      async function handleSaveAch() {
+        const achBankName = achBankNameInput.value.trim();
+        const achBeneficiary = achBeneficiaryInput.value.trim();
+        const achRoutingNumber = achRoutingInput.value.trim();
+        const achAccountNumber = achAccountInput.value.trim();
+
+        if (!achBankName || !achBeneficiary || achRoutingNumber.length < 4 || achAccountNumber.length < 4) {
+          alert('Please enter valid ACH Bank Name, Beneficiary, Routing Number, and Account Number.');
+          return;
+        }
+
+        if (hasNativeBridge()) {
+          window.AndroidPersistenceBridge.updateAchDetails(
+            achBankName,
+            achRoutingNumber,
+            achAccountNumber,
+            achBeneficiary
+          );
+        } else if (isFirebaseConfigured()) {
+          if (firebaseInitPromise) await firebaseInitPromise;
+          if (!firebaseDb) {
+            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
+            return;
+          }
+          try {
+            await firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').set({
+              achBankName,
+              achRoutingNumber,
+              achAccountNumber,
+              achBeneficiary,
+              updatedAtMs: Date.now()
+            }, { merge: true });
+          } catch (err) {
+            console.error('Save ACH details error:', err);
+            alert('Failed to save ACH details in Firebase: ' + (err.message || err));
+            return;
+          }
+        } else {
+          state.achBankName = achBankName;
+          state.achRoutingNumber = achRoutingNumber;
+          state.achAccountNumber = achAccountNumber;
+          state.achBeneficiary = achBeneficiary;
+          saveLocalMirror();
+          renderAdminData();
+        }
+        showToast('ACH Transfer details updated.');
       }
 
       async function handleResetData() {
@@ -2189,6 +2377,8 @@
       maturityCustomerSelect.addEventListener('change', () => populateMaturityInputsFromSelection(true));
       saveMaturityBtn.addEventListener('click', handleSaveMaturity);
       saveWalletsBtn.addEventListener('click', handleSaveWallets);
+      saveWireBtn.addEventListener('click', handleSaveWire);
+      saveAchBtn.addEventListener('click', handleSaveAch);
       resetDataBtn.addEventListener('click', handleResetData);
 
       [backToCustomerLogin, navToCustomerDashboard].forEach((el) => {
