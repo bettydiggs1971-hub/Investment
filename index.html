@@ -49,6 +49,32 @@
       --shadow-card: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
     }
 
+    #loginView {
+      --bg-app: #f3f6fb;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-card: 0 12px 30px -8px rgba(15, 23, 42, 0.1);
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.1), transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.08), transparent 46%),
+        #f3f6fb;
+    }
+    #loginView .fdic-official-sign {
+      background: #f8fafc;
+      border-color: rgba(0, 50, 86, 0.16);
+      color: #003256;
+    }
+    #loginView .fdic-wordmark { color: #003256; }
+    #loginView .fdic-statement { color: #1e293b; }
+    #loginView .error-banner { color: #b91c1c; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       min-height: 100%;
