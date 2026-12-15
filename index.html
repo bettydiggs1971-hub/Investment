@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-  <title>Meridian Capital | Admin Operations Panel</title>
+  <title>Meridian Capital | Customer Brokerage Portal</title>
   <style>
     :root {
-      --bg-app: #060911;
+      --bg-app: #070b14;
       --bg-sidebar: #0b1120;
       --bg-surface: #11192b;
       --bg-surface-elevated: #172238;
@@ -17,11 +17,14 @@
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --accent-primary: #3b82f6;
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-secondary: #6366f1;
+      --accent-glow: rgba(59, 130, 246, 0.25);
       --emerald: #10b981;
       --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
       --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
       --danger: #ef4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
       --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
@@ -30,6 +33,20 @@
       --radius-sm: 8px;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'SF Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.light-theme {
+      --bg-app: #f3f6fb;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-card: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,236 +64,347 @@
     input, select { font-family: inherit; color: var(--text-primary); }
     a { color: inherit; text-decoration: none; }
 
-    /* ================= ADMIN LOGIN ================= */
+    /* ================= LOGIN SCREEN ================= */
     .login-shell {
-      min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
-      align-items: center; overflow-y: auto; padding: 20px 16px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      padding: 20px 16px;
       background:
-        radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.14), transparent 42%),
-        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.14), transparent 45%),
+        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.15), transparent 45%),
         var(--bg-app);
     }
+    .login-wrap {
+      width: 100%;
+      max-width: 430px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
     .login-card {
-      width: 100%; max-width: 430px; margin: auto; background: var(--bg-surface);
-      border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 22px;
-      padding: 36px 32px; box-shadow: var(--shadow-card);
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow-card);
+      transition: padding 0.2s ease, margin 0.2s ease;
+    }
+    .login-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      padding: 0 8px;
+    }
+    .login-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-link-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 8px;
+      transition: background 0.18s, color 0.18s;
+    }
+    .footer-link-btn:hover {
+      background: rgba(59, 130, 246, 0.12);
+      color: var(--text-primary);
+    }
+    .login-copyright {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .login-shell.keyboard-open {
+      justify-content: flex-start;
+      padding-top: 12px;
+      padding-bottom: 20px;
+    }
+    .login-shell.keyboard-open .login-wrap {
+      margin: 0 auto;
+    }
+    .login-shell.keyboard-open .login-card {
+      padding: 20px 22px;
+    }
+    .login-shell.keyboard-open .login-footer { display: none; }
+    .login-shell.keyboard-open .brand-lockup { margin-bottom: 14px; }
+    .login-shell.keyboard-open .login-caption { margin-bottom: 14px; }
+    .login-shell.keyboard-open .form-group { margin-bottom: 12px; }
+    @media (max-height: 620px) {
+      .login-shell {
+        justify-content: flex-start;
+        padding-top: 12px;
+        padding-bottom: 20px;
+      }
+      .login-wrap {
+        margin: 0 auto;
+        gap: 12px;
+      }
+      .login-card {
+        padding: 20px 22px;
+      }
+      .login-shell .brand-lockup { margin-bottom: 14px; }
+      .login-shell .login-caption { margin-bottom: 14px; }
+      .login-shell .form-group { margin-bottom: 12px; }
     }
     .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-    .admin-badge {
+    .brand-badge {
       width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35); flex-shrink: 0;
     }
-    .brand-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
-    .brand-subtitle { font-size: 0.75rem; color: var(--amber); font-weight: 600; }
-    .login-heading { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
-    .login-caption { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 22px; }
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .brand-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-subtitle { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+    .login-heading { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .login-caption { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; letter-spacing: 0.02em; }
     .input-wrap { position: relative; display: flex; align-items: center; }
     .form-input {
-      width: 100%; min-height: 46px; background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md); padding: 11px 14px; font-size: 0.9rem;
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.925rem;
       outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    select.form-input {
-      appearance: none; -webkit-appearance: none;
-      padding-right: 36px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-      text-overflow: ellipsis;
-    }
-    .form-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2); }
+    .form-input:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-glow); }
     .password-toggle {
       position: absolute; right: 12px; color: var(--text-muted); font-size: 0.78rem;
       font-weight: 600; padding: 4px 8px; border-radius: 6px;
     }
+    .password-toggle:hover { color: var(--text-primary); background: rgba(148, 163, 184, 0.12); }
     .error-banner {
       background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.35);
       color: #fca5a5; border-radius: var(--radius-sm); padding: 10px 12px;
-      font-size: 0.82rem; margin-bottom: 16px;
+      font-size: 0.82rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
     }
-    .btn-admin-login {
+    body.light-theme .error-banner { color: #b91c1c; }
+    .info-notice {
+      margin-top: 18px; padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);
+      font-size: 0.8rem; color: var(--text-secondary); text-align: center;
+    }
+    .btn-primary {
       width: 100%; padding: 13px 18px; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0b1120; font-weight: 700; font-size: 0.95rem;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff; font-weight: 600; font-size: 0.95rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease, filter 0.2s ease;
+      box-shadow: 0 8px 20px -4px rgba(59, 130, 246, 0.45);
     }
-    .back-link {
-      margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 6px;
-      font-size: 0.82rem; color: var(--text-secondary); padding: 10px;
-      border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: scale(0.985); }
+    .admin-portal-link {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      transition: background 0.18s, color 0.18s;
+    }
+    .admin-portal-link:hover {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
     }
 
-    /* ================= ADMIN SHELL ================= */
+    /* ================= DASHBOARD SHELL ================= */
     .app-shell { display: flex; min-height: 100vh; }
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px); z-index: 40;
+    }
     .sidebar {
       width: 256px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 24px 16px; position: sticky; top: 0; height: 100vh; flex-shrink: 0; z-index: 50;
       transition: transform 0.25s ease;
     }
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 40; }
-    .sidebar-header-row { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; margin-bottom: 24px; }
-    .sidebar-close-btn, .mobile-menu-btn {
-      display: none; width: 38px; height: 38px; border-radius: 10px;
-      align-items: center; justify-content: center; background: var(--bg-surface-elevated);
-      border: 1px solid var(--border-subtle); color: var(--text-primary);
+    .sidebar-top { display: flex; flex-direction: column; gap: 28px; }
+    .sidebar-header-row { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+    .sidebar-close-btn {
+      display: none; width: 34px; height: 34px; border-radius: 8px;
+      align-items: center; justify-content: center; color: var(--text-secondary);
+      background: var(--bg-surface-elevated);
     }
     .nav-list { display: flex; flex-direction: column; gap: 6px; }
     .nav-link {
       width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px;
       border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 500;
-      color: var(--text-secondary); text-align: left;
+      color: var(--text-secondary); transition: background 0.18s, color 0.18s; text-align: left;
     }
+    .nav-link:hover { background: rgba(148, 163, 184, 0.08); color: var(--text-primary); }
     .nav-link.active {
-      background: rgba(245, 158, 11, 0.14); color: var(--text-primary); font-weight: 600;
-      border: 1px solid rgba(245, 158, 11, 0.32);
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(99, 102, 241, 0.14));
+      color: var(--text-primary); font-weight: 600; border: 1px solid rgba(59, 130, 246, 0.28);
     }
-    .sidebar-footer { border-top: 1px solid var(--border-subtle); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .nav-link.active svg { color: var(--accent-primary); }
+    .sidebar-footer { border-top: 1px solid var(--border-subtle); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); flex-shrink: 0; }
     .btn-logout {
       width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 14px; border-radius: var(--radius-md); background: var(--danger-soft);
       color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); font-size: 0.875rem; font-weight: 600;
     }
+    body.light-theme .btn-logout { color: #dc2626; }
+    .btn-logout:hover { background: rgba(239, 68, 68, 0.24); }
 
+    /* ================= MAIN WORKSPACE ================= */
     .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 16px 24px; border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 18px 28px; border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-app); position: sticky; top: 0; z-index: 30;
     }
-    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .topbar-left > div { min-width: 0; }
-    .page-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .current-date { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .mobile-menu-btn {
+      display: none; width: 40px; height: 40px; border-radius: 10px;
+      align-items: center; justify-content: center; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); color: var(--text-primary); flex-shrink: 0;
+    }
+    .page-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    .current-date { font-size: 0.8rem; color: var(--text-secondary); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .user-chip {
+      display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px;
+      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .user-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--emerald));
+      color: #ffffff; font-weight: 700; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-meta { display: flex; flex-direction: column; line-height: 1.2; }
+    .user-name { font-size: 0.84rem; font-weight: 600; }
+    .user-tier { font-size: 0.7rem; color: var(--emerald); font-weight: 600; }
+    .header-logout-btn {
+      padding: 9px 14px; border-radius: 10px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); color: var(--text-secondary);
+      font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .header-logout-btn:hover { color: #f87171; border-color: rgba(239, 68, 68, 0.4); background: var(--danger-soft); }
+
+    .content-container {
+      padding: 28px; max-width: 1200px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-card);
+    }
+    .balance-card {
+      background:
+        radial-gradient(circle at 90% 10%, rgba(59, 130, 246, 0.2), transparent 50%),
+        radial-gradient(circle at 10% 95%, rgba(16, 185, 129, 0.12), transparent 45%),
+        var(--bg-surface);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    }
+    .card-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .eyebrow-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
     .pill-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
       border-radius: 999px; font-size: 0.72rem; font-weight: 600;
       white-space: nowrap; flex-shrink: 0; line-height: 1.2;
     }
-    .pill-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.25); }
     .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
     .pill-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
-    .operator-chip {
-      display: flex; align-items: center; gap: 8px; padding: 5px 11px 5px 5px;
-      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      flex-shrink: 0;
+    body.light-theme .pill-blue { color: #2563eb; }
+    .balance-amount { font-size: clamp(1.9rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 6px; white-space: nowrap; }
+    .balance-sub { font-size: 0.84rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .balance-actions { margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-transfer {
+      min-height: 48px; padding: 11px 22px; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff; font-weight: 600; font-size: 0.9rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 20px -4px rgba(59, 130, 246, 0.4);
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
-    .operator-avatar {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #0b1120; font-weight: 800; font-size: 0.78rem;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .operator-meta { display: flex; flex-direction: column; line-height: 1.2; }
-    .operator-name { font-size: 0.82rem; font-weight: 600; }
-    .operator-role { font-size: 0.68rem; color: var(--amber); font-weight: 600; }
+    .btn-transfer:hover { filter: brightness(1.08); }
+    .btn-transfer:active { transform: scale(0.985); }
+    .balance-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .metric-item { min-width: 0; }
+    .metric-item-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric-item-value { font-size: clamp(0.84rem, 2.5vw, 0.98rem); font-weight: 700; white-space: nowrap; }
 
-    .content-container {
-      padding: 24px; max-width: 1160px; width: 100%; margin: 0 auto;
-      display: flex; flex-direction: column; gap: 18px;
-    }
-    .admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .card {
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
-      min-width: 0;
-    }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    .card-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 180px; }
-    .card-title-group > div { min-width: 0; flex: 1; }
-    .card-icon {
+    /* ================= WALLETS ================= */
+    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .section-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .section-icon {
       width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-      background: var(--amber-soft); color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      background: rgba(59, 130, 246, 0.12); color: var(--accent-primary);
+      border: 1px solid rgba(59, 130, 246, 0.22);
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .card-icon-emerald {
-      background: var(--emerald-soft); color: var(--emerald);
-      border-color: rgba(16, 185, 129, 0.25);
-    }
-    .card-icon-blue {
-      background: rgba(59, 130, 246, 0.14); color: #60a5fa;
-      border-color: rgba(59, 130, 246, 0.25);
-    }
-    .card-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
-    .card-desc { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.45; }
-
-    .summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .stat-box {
+    .section-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+    .section-subtitle { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+    .wallets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .wallet-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg); padding: 16px 18px; min-width: 0;
-      display: flex; flex-direction: column; gap: 4px;
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 16px; min-width: 0;
     }
-    .stat-label {
-      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .wallet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .wallet-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .wallet-identity-text { min-width: 0; }
+    .coin-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .coin-btc { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .coin-ltc { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .wallet-name { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wallet-network { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .address-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .address-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    .address-value {
+      font-family: var(--font-mono); font-size: 0.8rem;
+      white-space: nowrap; overflow-x: auto; scrollbar-width: thin;
+      color: var(--text-primary); padding-bottom: 2px;
     }
-    .stat-value {
-      font-size: clamp(1.2rem, 3.2vw, 1.5rem); font-weight: 800; letter-spacing: -0.02em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .btn-copy {
+      width: 100%; padding: 11px 14px; border-radius: var(--radius-md);
+      background: var(--bg-surface-elevated); border: 1px solid var(--border-strong);
+      font-size: 0.84rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.18s, border-color 0.18s, color 0.18s;
     }
-    .stat-sub {
-      font-size: 0.76rem; color: var(--text-secondary);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .btn-copy:hover { background: rgba(59, 130, 246, 0.14); border-color: var(--accent-primary); }
+    .btn-copy.copied { background: var(--emerald-soft); border-color: rgba(16, 185, 129, 0.5); color: var(--emerald); }
 
-    .input-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; margin-bottom: 14px; }
-    .btn-emerald, .btn-blue, .btn-amber {
-      width: 100%; min-height: 48px; padding: 12px 16px; border-radius: var(--radius-md);
-      font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    .btn-emerald:active, .btn-blue:active, .btn-amber:active { transform: scale(0.99); }
-    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; font-weight: 600; }
-    .btn-blue { background: linear-gradient(135deg, #3b82f6, #6366f1); color: #ffffff; font-weight: 600; }
-    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; font-weight: 700; }
-    .btn-danger-outline {
-      min-height: 38px; padding: 7px 12px; border-radius: 9px; background: var(--danger-soft);
-      border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; font-size: 0.78rem; font-weight: 600;
-      white-space: nowrap; flex-shrink: 0;
-    }
-
-    /* ================= DESKTOP TABLES & MOBILE RECORD CARDS ================= */
-    .desktop-table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); }
-    table { width: 100%; border-collapse: collapse; }
+    /* ================= TABLE ================= */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
     thead { background: var(--bg-surface-elevated); }
     th {
-      text-align: left; padding: 12px 14px; font-size: 0.72rem; font-weight: 700;
+      text-align: left; padding: 13px 16px; font-size: 0.74rem; font-weight: 700;
       text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-subtle); white-space: nowrap;
+      border-bottom: 1px solid var(--border-subtle);
     }
-    td { padding: 13px 14px; font-size: 0.85rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    td { padding: 14px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
     tbody tr:last-child td { border-bottom: none; }
-    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 0.85rem; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.875rem; }
 
-    .mobile-record-list { display: none; flex-direction: column; gap: 10px; }
-    .record-card {
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md); padding: 14px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .record-row-top {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    }
-    .record-title { font-size: 0.92rem; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .record-amount { font-size: 0.95rem; font-weight: 700; color: var(--emerald); white-space: nowrap; flex-shrink: 0; }
-    .record-sub {
-      font-size: 0.78rem; color: var(--text-secondary);
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .record-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-top: 8px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;
-    }
-    .record-meta-chip {
-      font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);
-      background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle);
-      padding: 4px 8px; border-radius: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    /* ================= SETTINGS ================= */
+    .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .btn-secondary {
+      padding: 9px 14px; border-radius: 10px; background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong); font-size: 0.82rem; font-weight: 600;
     }
 
     .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 10px; }
@@ -286,57 +414,112 @@
       display: flex; align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 500;
     }
 
-    /* ================= DEPOSIT GROWTH LINE CHART ================= */
+    /* ================= TRANSFER NOTICE MODAL ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px); z-index: 120;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-card {
+      width: 100%; max-width: 440px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); border-radius: 20px;
+      padding: 26px 24px; box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-icon-badge {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      background: var(--amber-soft); color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+    .modal-subtitle { font-size: 0.76rem; color: var(--text-secondary); }
+    .modal-close-btn {
+      min-width: 40px; min-height: 40px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .modal-close-btn:hover { color: var(--text-primary); }
+    .modal-message { font-size: 0.92rem; line-height: 1.6; color: var(--text-secondary); }
+    .modal-footer { display: flex; justify-content: flex-end; }
+    .modal-ack-btn { min-height: 48px; }
+    .terms-modal-card { max-width: 540px; }
+    .terms-modal-icon {
+      background: rgba(59, 130, 246, 0.14); color: var(--accent-primary);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    .terms-modal-body {
+      max-height: 55vh; overflow-y: auto; padding-right: 6px;
+      display: flex; flex-direction: column; gap: 14px;
+      font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary);
+    }
+    .terms-section-title { font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-bottom: 3px; }
+
+    /* ================= PORTFOLIO LINE CHART ================= */
     .chart-card {
       background: var(--bg-surface);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 16px 14px 10px;
     }
-    .chart-card .card-header { margin-bottom: 0; }
-    #adminChartMount { width: 100%; min-height: 180px; }
-    .line-chart-svg { width: 100%; height: auto; display: block; }
-    .chart-grid-line { stroke: var(--border-subtle); stroke-width: 1; }
+    #customerChartMount {
+      width: 100%;
+      min-height: 180px;
+    }
+    .line-chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-grid-line {
+      stroke: var(--border-subtle);
+      stroke-width: 1;
+    }
     .chart-axis-text {
-      fill: var(--text-muted); font-size: 11px; font-weight: 500;
-      font-family: var(--font-sans); font-variant-numeric: tabular-nums;
+      fill: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
     }
     .chart-line-path {
-      fill: none; stroke: var(--emerald); stroke-width: 2.5;
-      stroke-linecap: round; stroke-linejoin: round;
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    .chart-line-path.is-empty { stroke: var(--border-strong); stroke-dasharray: 5 5; stroke-width: 1.75; }
-    .chart-line-path.animate-draw { animation: chartLineDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .chart-area-path { opacity: 0.9; }
-    .chart-point-dot { fill: var(--bg-surface); stroke: var(--emerald); stroke-width: 2; }
-    .chart-point-dot.is-latest { fill: var(--emerald); stroke: var(--bg-surface); stroke-width: 2; }
-    .chart-point-ring { fill: rgba(16, 185, 129, 0.18); }
-    .chart-empty-note {
-      margin-top: 6px; font-size: 0.76rem; color: var(--text-muted); text-align: center; line-height: 1.4;
+    .chart-line-path.is-empty {
+      stroke: var(--border-strong);
+      stroke-dasharray: 5 5;
+      stroke-width: 1.75;
     }
-    @keyframes chartLineDraw { to { stroke-dashoffset: 0; } }
-    .chart-telemetry {
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px 14px;
+    .chart-line-path.animate-draw {
+      animation: chartLineDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .chart-stat { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .chart-stat-label {
-      font-size: 0.7rem; color: var(--text-muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .chart-area-path {
+      opacity: 0.9;
     }
-    .chart-stat-value {
-      font-size: clamp(0.84rem, 2.4vw, 0.94rem); font-weight: 700;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .chart-point-dot {
+      fill: var(--bg-surface);
+      stroke: var(--emerald);
+      stroke-width: 2;
+    }
+    .chart-point-dot.is-latest {
+      fill: var(--emerald);
+      stroke: var(--bg-surface);
+      stroke-width: 2;
+    }
+    .chart-point-ring {
+      fill: rgba(16, 185, 129, 0.18);
+    }
+    @keyframes chartLineDraw {
+      to { stroke-dashoffset: 0; }
     }
 
-    @media (max-width: 960px) {
-      .admin-grid { grid-template-columns: 1fr; }
-      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .summary-strip .stat-box-wide { grid-column: span 2; }
-      .chart-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 980px) {
+      .wallets-grid, .settings-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
       .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
@@ -344,102 +527,142 @@
       .sidebar-backdrop.open { display: block; }
       .sidebar-close-btn, .mobile-menu-btn { display: inline-flex; }
       .topbar { padding: 14px 16px; }
-      .operator-meta { display: none; }
-      .content-container { padding: 16px 14px 28px; gap: 14px; }
-      .card { padding: 18px 16px; }
-      .desktop-table-wrap { display: none; }
-      .mobile-record-list { display: flex; }
-      .btn-danger-outline.header-reset-btn { width: 100%; min-height: 42px; margin-top: 4px; }
+      .content-container { padding: 18px 16px 32px; }
+      .user-meta { display: none; }
+      .balance-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ================= ADMIN LOGIN SCREEN (HIDDEN REDIRECT FALLBACK) ================= -->
-  <section id="adminLoginView" class="login-shell hidden">
-    <div class="login-card">
-      <div class="brand-lockup">
-        <div class="admin-badge" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b1120" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
+  <!-- ================= CUSTOMER LOGIN VIEW ================= -->
+  <section id="loginView" class="login-shell">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="brand-lockup">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l6-6 4 4 8-8" />
+              <path d="M17 7h4v4" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Meridian Capital</div>
+            <div class="brand-subtitle">Investment Brokerage Portal</div>
+          </div>
         </div>
-        <div>
-          <div class="brand-title">Meridian Capital</div>
-          <div class="brand-subtitle">Session Redirect</div>
+
+        <h1 class="login-heading">Sign in</h1>
+        <p class="login-caption">Sign in with your brokerage account credentials to access your portfolio.</p>
+
+        <div id="loginErrorBox" class="error-banner hidden" role="alert">
+          <span id="loginErrorText">Invalid credentials.</span>
         </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email or Username</label>
+            <input id="loginEmail" class="form-input" type="text" placeholder="Enter email or username" autocomplete="username" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <div class="input-wrap">
+              <input id="loginPassword" class="form-input" type="password" placeholder="Enter password" autocomplete="current-password" style="padding-right: 68px;" />
+              <button type="button" id="togglePasswordBtn" class="password-toggle">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn-primary">
+            <span>Sign In</span>
+          </button>
+        </form>
       </div>
 
-      <h1 class="login-heading">Sign in required</h1>
-      <p class="login-caption">Please sign in through the main portal login page.</p>
-
-      <div id="adminErrorBox" class="error-banner hidden" role="alert">
-        <span id="adminErrorText">Invalid credentials.</span>
-      </div>
-
-      <form id="adminLoginForm" class="hidden" novalidate>
-        <input id="adminUsername" type="text" />
-        <input id="adminPassword" type="password" />
-        <button type="button" id="toggleAdminPwdBtn">Show</button>
-      </form>
-
-      <a href="index.html" id="backToCustomerLogin" class="back-link">
-        <span>&larr; Go to Sign In</span>
-      </a>
+      <footer class="login-footer">
+        <div class="login-footer-links">
+          <button type="button" id="openTermsBtn" class="footer-link-btn">Terms &amp; Conditions</button>
+        </div>
+        <p class="login-copyright">&copy; 2026 Meridian Capital. All rights reserved.</p>
+      </footer>
     </div>
   </section>
 
-  <!-- ================= ADMIN OPERATIONS PANEL ================= -->
-  <div id="adminDashboardView" class="app-shell hidden">
+  <!-- ================= CUSTOMER DASHBOARD ================= -->
+  <div id="dashboardView" class="app-shell hidden">
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
-      <div>
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-top">
         <div class="sidebar-header-row">
           <div class="brand-lockup" style="margin-bottom: 0;">
-            <div class="admin-badge" style="width: 38px; height: 38px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b1120" stroke-width="2.4">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <div class="brand-badge" style="width: 38px; height: 38px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M17 7h4v4" />
               </svg>
             </div>
             <div>
-              <div class="brand-title" style="font-size: 1.05rem;">Admin Panel</div>
-              <div class="brand-subtitle" style="font-size: 0.7rem;">Operator: admin</div>
+              <div class="brand-title" style="font-size: 1.05rem;">Meridian</div>
+              <div class="brand-subtitle" style="font-size: 0.7rem;">Client Dashboard</div>
             </div>
           </div>
-          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close Menu">&times;</button>
+          <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
         <nav class="nav-list">
-          <button type="button" class="nav-link active">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <button type="button" class="nav-link active" data-section="overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="7" height="9" rx="1"></rect>
               <rect x="14" y="3" width="7" height="5" rx="1"></rect>
               <rect x="14" y="12" width="7" height="9" rx="1"></rect>
               <rect x="3" y="16" width="7" height="5" rx="1"></rect>
             </svg>
-            <span>Operations Console</span>
+            <span>Overview</span>
           </button>
-          <a href="index.html" id="navToCustomerDashboard" class="nav-link">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M3 17l6-6 4 4 8-8"></path>
-              <path d="M17 7h4v4"></path>
+
+          <button type="button" class="nav-link" data-section="wallets">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
             </svg>
-            <span>Customer Portal</span>
-          </a>
+            <span>Wallets</span>
+          </button>
+
+          <button type="button" class="nav-link" data-section="transactions">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Transaction History</span>
+          </button>
+
+          <button type="button" class="nav-link" data-section="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span>Settings</span>
+          </button>
         </nav>
       </div>
 
       <div class="sidebar-footer">
-        <button type="button" id="adminLogoutBtn" class="btn-logout">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" id="sidebarLogoutBtn" class="btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>
           </svg>
-          <span>Admin Logout</span>
+          <span>Logout</span>
         </button>
       </div>
     </aside>
@@ -455,232 +678,313 @@
             </svg>
           </button>
           <div>
-            <h2 class="page-title">Admin Operations Panel</h2>
-            <p id="adminDateDisplay" class="current-date"></p>
+            <h2 id="headerSectionTitle" class="page-title">Overview</h2>
+            <p id="currentDateDisplay" class="current-date"></p>
           </div>
         </div>
-        <div class="operator-chip">
-          <div class="operator-avatar" aria-hidden="true">A</div>
-          <div class="operator-meta">
-            <span class="operator-name">Administrator</span>
-            <span class="operator-role">Operations Access</span>
+
+        <div class="topbar-right">
+          <div class="user-chip">
+            <div class="user-avatar" id="headerUserInitials">U</div>
+            <div class="user-meta">
+              <span class="user-name" id="headerUserName">Client</span>
+              <span class="user-tier">Verified Client</span>
+            </div>
           </div>
+          <button type="button" id="headerLogoutBtn" class="header-logout-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Logout</span>
+          </button>
         </div>
       </header>
 
       <main class="content-container">
-        <!-- SUMMARY STRIP -->
-        <div class="summary-strip">
-          <div class="stat-box">
-            <div class="stat-label">Customer Accounts</div>
-            <div id="adminCustomerCount" class="stat-value tabular-nums">0</div>
-            <div class="stat-sub">Active login profiles</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Combined Balance</div>
-            <div id="adminCombinedBalance" class="stat-value tabular-nums" style="color: var(--emerald);">$0.00</div>
-            <div class="stat-sub">Total client holdings</div>
-          </div>
-          <div class="stat-box stat-box-wide">
-            <div class="stat-label">Recorded Deposits</div>
-            <div id="adminSummaryDeposits" class="stat-value tabular-nums">0</div>
-            <div id="adminSummaryVolume" class="stat-sub">Total credited: $0.00</div>
-          </div>
-        </div>
 
-        <!-- CREATE CUSTOMER CREDENTIALS + CREDIT BALANCE -->
-        <div class="admin-grid">
-          <!-- 1. CREATE CUSTOMER CREDENTIALS -->
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <div class="card-icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="8.5" cy="7" r="4"></circle>
-                    <line x1="20" y1="8" x2="20" y2="14"></line>
-                    <line x1="23" y1="11" x2="17" y2="11"></line>
+        <!-- VIEW 1: OVERVIEW -->
+        <div id="section-overview" class="section-pane" style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="card balance-card">
+            <div>
+              <div class="card-eyebrow">
+                <span class="eyebrow-label">Total Balance</span>
+                <span class="pill-badge pill-emerald">
+                  <span class="status-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                  <span>Live Account</span>
+                </span>
+              </div>
+              <div id="totalBalanceDisplay" class="balance-amount tabular-nums">$0.00</div>
+              <div class="balance-sub">
+                <span>Portfolio Valuation (USD)</span>
+                <span>&bull;</span>
+                <span id="lastUpdatedLabel">No recent credits</span>
+              </div>
+              <div class="balance-actions">
+                <button type="button" id="transferBtn" class="btn-transfer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 1l4 4-4 4"></path>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <path d="M7 23l-4-4 4-4"></path>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
                   </svg>
-                </div>
-                <h3 class="card-title">Create Customer</h3>
+                  <span>Transfer</span>
+                </button>
               </div>
-              <span class="pill-badge pill-amber">Credentials</span>
             </div>
-            <p class="card-desc">Issue email and password credentials for customer sign-in.</p>
 
-            <form id="createCustomerForm" novalidate>
-              <div class="form-group">
-                <label class="form-label" for="newCustomerName">Full Name</label>
-                <input id="newCustomerName" class="form-input" type="text" placeholder="e.g. Jordan Vance" />
+            <div class="balance-metrics">
+              <div class="metric-item">
+                <div class="metric-item-label">Available Cash</div>
+                <div id="metricAvailableCash" class="metric-item-value tabular-nums">$0.00</div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="newCustomerEmail">Email</label>
-                <input id="newCustomerEmail" class="form-input" type="email" placeholder="e.g. jordan@client.com" />
+              <div class="metric-item">
+                <div class="metric-item-label">Total Deposits</div>
+                <div id="metricDepositCount" class="metric-item-value tabular-nums">0</div>
               </div>
-              <div class="form-group">
-                <label class="form-label" for="newCustomerPassword">Password</label>
-                <input id="newCustomerPassword" class="form-input" type="text" placeholder="Create login password" />
+              <div class="metric-item">
+                <div class="metric-item-label">Custody Status</div>
+                <div class="metric-item-value" style="color: var(--emerald);">Active</div>
               </div>
-              <button type="submit" id="createCustomerBtn" class="btn-amber">
-                <span>Create Customer Account</span>
-              </button>
-            </form>
+            </div>
+          </div>
+
+          <section class="card chart-card" aria-label="Portfolio Balance Growth Line Chart">
+            <div id="customerChartMount"></div>
           </section>
 
-          <!-- 2. CREDIT CUSTOMER BALANCE -->
-          <section class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <div class="card-icon card-icon-emerald" aria-hidden="true">
+          <section aria-label="Wallet and Deposit Section">
+            <div class="section-header">
+              <div class="section-title-group">
+                <div class="section-icon" aria-hidden="true">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                    <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
                   </svg>
                 </div>
-                <h3 class="card-title">Credit Balance</h3>
+                <div>
+                  <h3 class="section-title">Wallet &amp; Deposit Addresses</h3>
+                  <p class="section-subtitle">Copy your assigned deposit address below to fund your brokerage account.</p>
+                </div>
               </div>
-              <span class="pill-badge pill-emerald">Funding</span>
+              <span class="pill-badge pill-blue">2 Active Wallets</span>
             </div>
-            <p class="card-desc">Select an account and credit a USD deposit amount.</p>
+            <div id="overviewWalletsMount" class="wallets-grid"></div>
+          </section>
 
-            <div class="form-group">
-              <label class="form-label" for="targetCustomerSelect">Customer Account</label>
-              <select id="targetCustomerSelect" class="form-input"></select>
-            </div>
-
-            <div class="input-row">
-              <div>
-                <label class="form-label" for="adminAmountInput">Amount (USD)</label>
-                <input id="adminAmountInput" class="form-input tabular-nums" type="number" min="0.01" step="0.01" placeholder="2500.00" />
+          <section class="card" aria-label="Recent Transactions">
+            <div class="section-header">
+              <div class="section-title-group">
+                <div class="section-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="section-title">Transaction History</h3>
+                  <p class="section-subtitle">Deposit credits and funding ledger.</p>
+                </div>
               </div>
-              <div>
-                <label class="form-label" for="adminAssetSelect">Asset</label>
-                <select id="adminAssetSelect" class="form-input">
-                  <option value="BTC">BTC</option>
-                  <option value="LTC">LTC</option>
-                  <option value="USD">USD</option>
-                </select>
-              </div>
             </div>
-
-            <button type="button" id="updateBalanceBtn" class="btn-emerald">
-              <span>Update Balance</span>
-            </button>
+            <div id="overviewTransactionsMount"></div>
           </section>
         </div>
 
-        <!-- CUMULATIVE DEPOSIT GROWTH LINE CHART -->
-        <section class="card chart-card" aria-label="Cumulative Deposit Growth Line Chart">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-icon card-icon-blue" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
-                  <polyline points="16 7 22 7 22 13"></polyline>
-                </svg>
+        <!-- VIEW 2: WALLETS -->
+        <div id="section-wallets" class="section-pane hidden" style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="card">
+            <div class="section-header" style="margin-bottom: 0;">
+              <div class="section-title-group">
+                <div class="section-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                    <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="section-title">Crypto Deposit Wallets</h3>
+                  <p class="section-subtitle">Verified multi-chain deposit addresses assigned to your brokerage account.</p>
+                </div>
               </div>
-              <h3 class="card-title">Deposit Growth</h3>
-            </div>
-            <span id="adminChartStatusPill" class="pill-badge pill-blue">Awaiting Deposits</span>
-          </div>
-
-          <div id="adminChartMount"></div>
-          <p id="adminChartEmptyNote" class="chart-empty-note hidden">Issue a client credit above to plot cumulative deposit growth.</p>
-
-          <div class="chart-telemetry">
-            <div class="chart-stat">
-              <div class="chart-stat-label">Volume</div>
-              <div id="adminChartStatVolume" class="chart-stat-value tabular-nums">$0.00</div>
-            </div>
-            <div class="chart-stat">
-              <div class="chart-stat-label">Latest</div>
-              <div id="adminChartStatLatest" class="chart-stat-value tabular-nums">$0.00</div>
-            </div>
-            <div class="chart-stat">
-              <div class="chart-stat-label">Deposits</div>
-              <div id="adminChartStatCount" class="chart-stat-value tabular-nums">0</div>
-            </div>
-            <div class="chart-stat">
-              <div class="chart-stat-label">Last Client</div>
-              <div id="adminChartStatTarget" class="chart-stat-value">-</div>
+              <span class="pill-badge pill-emerald">
+                <span class="status-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                <span>Synced</span>
+              </span>
             </div>
           </div>
-        </section>
+          <div id="tabWalletsMount" class="wallets-grid"></div>
+        </div>
 
-        <!-- EDIT CRYPTO WALLET ADDRESSES -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-icon card-icon-blue" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
-                  <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
-                  <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
-                </svg>
+        <!-- VIEW 3: TRANSACTION HISTORY -->
+        <div id="section-transactions" class="section-pane hidden">
+          <div class="card">
+            <div class="section-header">
+              <div class="section-title-group">
+                <div class="section-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="section-title">Full Transaction History</h3>
+                  <p class="section-subtitle">Complete ledger of deposit transactions.</p>
+                </div>
               </div>
-              <h3 class="card-title">Deposit Wallet Addresses</h3>
+              <span class="pill-badge pill-blue" id="txTotalBadge">0 Entries</span>
             </div>
-            <span class="pill-badge pill-blue">BTC &amp; LTC</span>
+            <div id="tabTransactionsMount"></div>
           </div>
-          <p class="card-desc">Update the active Bitcoin and Litecoin deposit addresses shown to customers.</p>
+        </div>
 
-          <div class="admin-grid" style="margin-bottom: 14px;">
-            <div>
-              <label class="form-label" for="btcAddressInput">Bitcoin (BTC) Address</label>
-              <input id="btcAddressInput" class="form-input" type="text" placeholder="bc1q..." style="font-family: var(--font-mono); font-size: 0.82rem;" />
-            </div>
-            <div>
-              <label class="form-label" for="ltcAddressInput">Litecoin (LTC) Address</label>
-              <input id="ltcAddressInput" class="form-input" type="text" placeholder="ltc1q..." style="font-family: var(--font-mono); font-size: 0.82rem;" />
-            </div>
-          </div>
-
-          <button type="button" id="saveWalletsBtn" class="btn-blue">
-            <span>Save Wallet Addresses</span>
-          </button>
-        </section>
-
-        <!-- CUSTOMER ACCOUNTS DIRECTORY -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+        <!-- VIEW 4: SETTINGS -->
+        <div id="section-settings" class="section-pane hidden">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="section-header" style="margin-bottom: 8px;">
+                <div class="section-title-group">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  <h3 class="section-title">Account Profile</h3>
+                </div>
               </div>
-              <h3 class="card-title">Customer Accounts</h3>
-            </div>
-          </div>
-          <div style="margin-top: 10px;" id="adminCustomersMount"></div>
-        </section>
-
-        <!-- TRANSACTION LEDGER -->
-        <section class="card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <div class="card-icon card-icon-blue" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                </svg>
+              <div class="setting-row">
+                <div>
+                  <div class="form-label" style="margin-bottom: 2px;">Account Holder</div>
+                  <div style="font-weight: 600;" id="settingsUserName">Client</div>
+                </div>
+                <span class="pill-badge pill-emerald">Verified</span>
               </div>
-              <h3 class="card-title">Transaction Ledger</h3>
+              <div class="setting-row">
+                <div>
+                  <div class="form-label" style="margin-bottom: 2px;">Registered Email</div>
+                  <div style="font-size: 0.9rem;" id="settingsUserEmail">-</div>
+                </div>
+              </div>
             </div>
-            <button type="button" id="resetDataBtn" class="btn-danger-outline header-reset-btn">Reset Balances &amp; Ledger</button>
+
+            <div class="card">
+              <div class="section-header" style="margin-bottom: 8px;">
+                <div class="section-title-group">
+                  <div class="section-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+                    </svg>
+                  </div>
+                  <h3 class="section-title">Preferences</h3>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div style="font-weight: 600; font-size: 0.9rem;">Appearance Theme</div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">Switch between Dark Mode and Light Mode</div>
+                </div>
+                <button type="button" id="toggleThemeBtn" class="btn-secondary">Switch to Light Mode</button>
+              </div>
+            </div>
           </div>
-          <div style="margin-top: 10px;" id="adminTransactionsMount"></div>
-        </section>
+        </div>
+
       </main>
     </div>
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div id="transferModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 id="transferModalTitle" class="modal-title">Transfer Unavailable</h3>
+            <div class="modal-subtitle">Account Maturity Notice</div>
+          </div>
+        </div>
+        <button type="button" id="transferModalCloseBtn" class="modal-close-btn" aria-label="Close Notice">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-message">Unfortunately you are unable to withdraw funds at this time due to account lacking maturity status, please wait until account matures or you can make additional investments to expedite the maturity process.</p>
+      <div class="modal-footer">
+        <button type="button" id="transferModalAckBtn" class="btn-primary modal-ack-btn">Okay</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-card terms-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge terms-modal-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 id="termsModalTitle" class="modal-title">Terms &amp; Conditions</h3>
+            <div class="modal-subtitle">Meridian Capital Brokerage Agreement &bull; 2026</div>
+          </div>
+        </div>
+        <button type="button" id="termsModalCloseBtn" class="modal-close-btn" aria-label="Close Terms and Conditions">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="terms-modal-body">
+        <div>
+          <div class="terms-section-title">1. Account Eligibility &amp; Access</div>
+          <p>Access to the Meridian Capital Client Portal is restricted to verified account holders using credentials issued for their brokerage profile. You are responsible for maintaining the confidentiality of your login credentials and all activity performed under your account.</p>
+        </div>
+        <div>
+          <div class="terms-section-title">2. Funding &amp; Digital Asset Custody</div>
+          <p>Digital asset deposits (Bitcoin and Litecoin) must be transmitted solely to the deposit addresses assigned on your dashboard. Transfers are credited after required network confirmations and compliance settlement checks have cleared.</p>
+        </div>
+        <div>
+          <div class="terms-section-title">3. Account Maturity &amp; Withdrawals</div>
+          <p>Outbound transfers and capital withdrawals are subject to account maturity requirements, holding periods, and settlement verification. Accounts that have not reached maturity status cannot initiate withdrawals until the maturity term is satisfied.</p>
+        </div>
+        <div>
+          <div class="terms-section-title">4. Market Risk Disclosure</div>
+          <p>Digital assets and investment portfolios carry market volatility and liquidity risk. Displayed valuations reflect current portfolio balances in USD and do not constitute guaranteed returns. Blockchain transfers are irreversible once confirmed.</p>
+        </div>
+        <div>
+          <div class="terms-section-title">5. Privacy &amp; Governance</div>
+          <p>Account records and transaction ledgers are maintained strictly for portfolio administration, security auditing, and regulatory compliance. &copy; 2026 Meridian Capital. All rights reserved.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="termsModalAckBtn" class="btn-primary modal-ack-btn">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -706,11 +1010,6 @@
         TRANSACTIONS: 'brokerage_transactions'
       };
 
-      const ADMIN_CREDENTIALS = {
-        username: 'admin',
-        password: 'Chxphard$1'
-      };
-
       const DEFAULT_ADDRESSES = {
         BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
         LTC: 'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el'
@@ -718,10 +1017,12 @@
 
       const STORAGE_KEYS = {
         ADMIN_SESSION: 'meridian_admin_session_v3',
+        CUSTOMER_SESSION_ID: 'meridian_logged_in_customer_id_v3',
         CUSTOMERS: 'meridian_customers_v3',
         WALLETS: 'meridian_wallets_v3',
         TRANSACTIONS: 'meridian_transactions_v3',
-        ADMIN_CHART_LAST_TX: 'meridian_admin_chart_last_tx_v3'
+        THEME: 'meridian_theme_v3',
+        CHART_LAST_TX: 'meridian_chart_last_tx_v3'
       };
 
       const hasNativeBridge = () => typeof window.AndroidPersistenceBridge !== 'undefined';
@@ -738,61 +1039,67 @@
       let firebaseInitPromise = null;
 
       const state = {
-        isAdminAuthenticated: false,
+        loggedInCustomerId: null,
         customers: [],
         btcAddress: DEFAULT_ADDRESSES.BTC,
         ltcAddress: DEFAULT_ADDRESSES.LTC,
-        transactions: []
+        transactions: [],
+        activeSection: 'overview',
+        theme: 'dark'
       };
 
-      const adminLoginView = document.getElementById('adminLoginView');
-      const adminDashboardView = document.getElementById('adminDashboardView');
-      const adminLoginForm = document.getElementById('adminLoginForm');
-      const adminUsername = document.getElementById('adminUsername');
-      const adminPassword = document.getElementById('adminPassword');
-      const toggleAdminPwdBtn = document.getElementById('toggleAdminPwdBtn');
-      const adminErrorBox = document.getElementById('adminErrorBox');
-      const adminErrorText = document.getElementById('adminErrorText');
-      const backToCustomerLogin = document.getElementById('backToCustomerLogin');
-      const navToCustomerDashboard = document.getElementById('navToCustomerDashboard');
-      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const loginView = document.getElementById('loginView');
+      const dashboardView = document.getElementById('dashboardView');
+      const loginForm = document.getElementById('loginForm');
+      const loginEmail = document.getElementById('loginEmail');
+      const loginPassword = document.getElementById('loginPassword');
+      const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+      const loginErrorBox = document.getElementById('loginErrorBox');
+      const loginErrorText = document.getElementById('loginErrorText');
 
       const sidebar = document.getElementById('sidebar');
       const sidebarBackdrop = document.getElementById('sidebarBackdrop');
       const mobileMenuBtn = document.getElementById('mobileMenuBtn');
       const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+      const navLinks = document.querySelectorAll('.nav-link[data-section]');
+      const sectionPanes = {
+        overview: document.getElementById('section-overview'),
+        wallets: document.getElementById('section-wallets'),
+        transactions: document.getElementById('section-transactions'),
+        settings: document.getElementById('section-settings')
+      };
 
-      const adminDateDisplay = document.getElementById('adminDateDisplay');
-      const adminCustomerCount = document.getElementById('adminCustomerCount');
-      const adminCombinedBalance = document.getElementById('adminCombinedBalance');
-      const adminSummaryDeposits = document.getElementById('adminSummaryDeposits');
-      const adminSummaryVolume = document.getElementById('adminSummaryVolume');
+      const headerSectionTitle = document.getElementById('headerSectionTitle');
+      const currentDateDisplay = document.getElementById('currentDateDisplay');
+      const headerUserName = document.getElementById('headerUserName');
+      const headerUserInitials = document.getElementById('headerUserInitials');
+      const settingsUserName = document.getElementById('settingsUserName');
+      const settingsUserEmail = document.getElementById('settingsUserEmail');
 
-      const createCustomerForm = document.getElementById('createCustomerForm');
-      const newCustomerName = document.getElementById('newCustomerName');
-      const newCustomerEmail = document.getElementById('newCustomerEmail');
-      const newCustomerPassword = document.getElementById('newCustomerPassword');
+      const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
+      const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+      const totalBalanceDisplay = document.getElementById('totalBalanceDisplay');
+      const metricAvailableCash = document.getElementById('metricAvailableCash');
+      const metricDepositCount = document.getElementById('metricDepositCount');
+      const lastUpdatedLabel = document.getElementById('lastUpdatedLabel');
+      const txTotalBadge = document.getElementById('txTotalBadge');
 
-      const targetCustomerSelect = document.getElementById('targetCustomerSelect');
-      const adminAmountInput = document.getElementById('adminAmountInput');
-      const adminAssetSelect = document.getElementById('adminAssetSelect');
-      const updateBalanceBtn = document.getElementById('updateBalanceBtn');
-
-      const btcAddressInput = document.getElementById('btcAddressInput');
-      const ltcAddressInput = document.getElementById('ltcAddressInput');
-      const saveWalletsBtn = document.getElementById('saveWalletsBtn');
-      const resetDataBtn = document.getElementById('resetDataBtn');
-      const adminCustomersMount = document.getElementById('adminCustomersMount');
-      const adminTransactionsMount = document.getElementById('adminTransactionsMount');
+      const overviewWalletsMount = document.getElementById('overviewWalletsMount');
+      const tabWalletsMount = document.getElementById('tabWalletsMount');
+      const overviewTransactionsMount = document.getElementById('overviewTransactionsMount');
+      const tabTransactionsMount = document.getElementById('tabTransactionsMount');
+      const toggleThemeBtn = document.getElementById('toggleThemeBtn');
       const toastContainer = document.getElementById('toastContainer');
+      const transferBtn = document.getElementById('transferBtn');
+      const transferModal = document.getElementById('transferModal');
+      const transferModalCloseBtn = document.getElementById('transferModalCloseBtn');
+      const transferModalAckBtn = document.getElementById('transferModalAckBtn');
+      const openTermsBtn = document.getElementById('openTermsBtn');
+      const termsModal = document.getElementById('termsModal');
+      const termsModalCloseBtn = document.getElementById('termsModalCloseBtn');
+      const termsModalAckBtn = document.getElementById('termsModalAckBtn');
 
-      const adminChartMount = document.getElementById('adminChartMount');
-      const adminChartEmptyNote = document.getElementById('adminChartEmptyNote');
-      const adminChartStatusPill = document.getElementById('adminChartStatusPill');
-      const adminChartStatVolume = document.getElementById('adminChartStatVolume');
-      const adminChartStatLatest = document.getElementById('adminChartStatLatest');
-      const adminChartStatCount = document.getElementById('adminChartStatCount');
-      const adminChartStatTarget = document.getElementById('adminChartStatTarget');
+      const customerChartMount = document.getElementById('customerChartMount');
 
       function escapeHtml(str) {
         return String(str)
@@ -812,10 +1119,15 @@
         }).format(Number(val) || 0);
       }
 
-      function formatTimestamp(dateObj) {
-        return dateObj.toLocaleString('en-US', {
-          month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      function formatCurrentDate() {
+        return new Date().toLocaleDateString('en-US', {
+          weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
         });
+      }
+
+      function computeInitials(fullName) {
+        const parts = String(fullName || 'Client').trim().split(/\s+/);
+        return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'C';
       }
 
       function showToast(msg) {
@@ -868,9 +1180,12 @@
         }
       }
 
-      function loadState() {
+      function loadLocalFallback() {
         try {
-          state.isAdminAuthenticated = safeGetStorage(STORAGE_KEYS.ADMIN_SESSION) === 'true';
+          state.loggedInCustomerId = safeGetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID) || null;
+          const theme = safeGetStorage(STORAGE_KEYS.THEME);
+          if (theme === 'light' || theme === 'dark') state.theme = theme;
+
           if (!hasNativeBridge()) {
             seedBrowserDemoIfEmpty();
             const customers = JSON.parse(safeGetStorage(STORAGE_KEYS.CUSTOMERS) || '[]');
@@ -884,14 +1199,8 @@
             if (Array.isArray(txs)) state.transactions = txs;
           }
         } catch (err) {
-          console.error('Admin load error:', err);
+          console.error('Local restore error:', err);
         }
-      }
-
-      function saveLocalMirror() {
-        safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
-        safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({ BTC: state.btcAddress, LTC: state.ltcAddress }));
-        safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
       }
 
       function applyPersistedPayload(rawJson) {
@@ -905,9 +1214,12 @@
           if (data.btcAddress) state.btcAddress = data.btcAddress;
           if (data.ltcAddress) state.ltcAddress = data.ltcAddress;
           if (Array.isArray(data.transactions)) state.transactions = data.transactions;
-          saveLocalMirror();
+
+          safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
+          safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({ BTC: state.btcAddress, LTC: state.ltcAddress }));
+          safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
         } catch (e) {
-          console.error('Payload error:', e);
+          console.error('Payload apply error:', e);
         }
         renderApp();
       }
@@ -1008,14 +1320,16 @@
             .map((d) => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
 
-          saveLocalMirror();
+          safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
+          safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({ BTC: state.btcAddress, LTC: state.ltcAddress }));
+          safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
           renderApp();
 
           firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).onSnapshot((snap) => {
             state.customers = snap.docs
               .map((d) => ({ id: d.id, ...d.data() }))
               .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-            saveLocalMirror();
+            safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
             renderApp();
           }, (err) => console.error('Customers snapshot error:', err));
 
@@ -1024,7 +1338,7 @@
               const w = docSnap.data();
               if (w.BTC) state.btcAddress = w.BTC;
               if (w.LTC) state.ltcAddress = w.LTC;
-              saveLocalMirror();
+              safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({ BTC: state.btcAddress, LTC: state.ltcAddress }));
               renderApp();
             }
           }, (err) => console.error('Wallets snapshot error:', err));
@@ -1033,7 +1347,7 @@
             state.transactions = snap.docs
               .map((d) => ({ id: d.id, ...d.data() }))
               .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-            saveLocalMirror();
+            safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
             renderApp();
           }, (err) => console.error('Transactions snapshot error:', err));
 
@@ -1044,111 +1358,291 @@
         }
       }
 
-      function renderAdminData() {
-        const combined = state.customers.reduce((acc, c) => acc + (Number(c.balance) || 0), 0);
-        const totalVolume = state.transactions.reduce((acc, tx) => acc + (Number(tx.amount) || 0), 0);
-        adminCustomerCount.textContent = String(state.customers.length);
-        adminCombinedBalance.textContent = formatCurrency(combined);
-        adminSummaryDeposits.textContent = String(state.transactions.length);
-        adminSummaryVolume.textContent = `Total credited: ${formatCurrency(totalVolume)}`;
-
-        if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
-        if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
-
-        const prevSelected = targetCustomerSelect.value;
-        if (state.customers.length === 0) {
-          targetCustomerSelect.innerHTML = '<option value="">Create a customer account first</option>';
-        } else {
-          targetCustomerSelect.innerHTML = state.customers.map((c) => `
-            <option value="${escapeHtml(c.id)}">${escapeHtml(c.fullName)} (${escapeHtml(c.email)}) - ${escapeHtml(formatCurrency(c.balance))}</option>
-          `).join('');
-          if (state.customers.some((c) => c.id === prevSelected)) {
-            targetCustomerSelect.value = prevSelected;
-          }
-        }
-
-        if (!state.customers.length) {
-          adminCustomersMount.innerHTML = '<div class="empty-state">No customer accounts created yet.</div>';
-        } else {
-          const custTableRows = state.customers.map((c) => `
-            <tr>
-              <td><strong>${escapeHtml(c.fullName)}</strong></td>
-              <td>${escapeHtml(c.email)}</td>
-              <td style="font-family: var(--font-mono); color: var(--text-secondary);">${escapeHtml(c.password)}</td>
-              <td class="tabular-nums" style="font-weight: 700; color: var(--emerald);">${escapeHtml(formatCurrency(c.balance))}</td>
-              <td><button type="button" class="btn-danger-outline btn-delete-customer" data-id="${escapeHtml(c.id)}">Delete</button></td>
-            </tr>
-          `).join('');
-
-          const custCardRows = state.customers.map((c) => `
-            <div class="record-card">
-              <div class="record-row-top">
-                <div class="record-title">${escapeHtml(c.fullName)}</div>
-                <div class="record-amount tabular-nums">${escapeHtml(formatCurrency(c.balance))}</div>
-              </div>
-              <div class="record-sub">${escapeHtml(c.email)}</div>
-              <div class="record-footer">
-                <span class="record-meta-chip">PW: ${escapeHtml(c.password)}</span>
-                <button type="button" class="btn-danger-outline btn-delete-customer" data-id="${escapeHtml(c.id)}">Delete</button>
-              </div>
-            </div>
-          `).join('');
-
-          adminCustomersMount.innerHTML = `
-            <div class="desktop-table-wrap">
-              <table>
-                <thead><tr><th>Full Name</th><th>Email</th><th>Password</th><th>Balance</th><th>Action</th></tr></thead>
-                <tbody>${custTableRows}</tbody>
-              </table>
-            </div>
-            <div class="mobile-record-list">${custCardRows}</div>
-          `;
-          adminCustomersMount.querySelectorAll('.btn-delete-customer').forEach((btn) => {
-            btn.addEventListener('click', () => handleDeleteCustomer(btn.getAttribute('data-id')));
-          });
-        }
-
-        if (!state.transactions.length) {
-          adminTransactionsMount.innerHTML = '<div class="empty-state">No transactions recorded yet.</div>';
-        } else {
-          const txTableRows = state.transactions.map((tx) => `
-            <tr>
-              <td>${escapeHtml(tx.customerEmail || '-')}</td>
-              <td class="tabular-nums" style="color: var(--text-secondary); white-space: nowrap;">${escapeHtml(tx.date)}</td>
-              <td><span class="pill-badge pill-blue">${escapeHtml(tx.type)}</span></td>
-              <td><strong>${escapeHtml(tx.asset)}</strong></td>
-              <td class="tabular-nums" style="font-weight: 700; color: var(--emerald);">+${escapeHtml(formatCurrency(tx.amount))}</td>
-              <td><span class="pill-badge pill-emerald">${escapeHtml(tx.status)}</span></td>
-            </tr>
-          `).join('');
-
-          const txCardRows = state.transactions.map((tx) => `
-            <div class="record-card">
-              <div class="record-row-top">
-                <div class="record-title">${escapeHtml(tx.customerEmail || '-')}</div>
-                <div class="record-amount tabular-nums">+${escapeHtml(formatCurrency(tx.amount))}</div>
-              </div>
-              <div class="record-sub tabular-nums">${escapeHtml(tx.date)}</div>
-              <div class="record-footer">
-                <span class="pill-badge pill-blue">${escapeHtml(tx.asset)} ${escapeHtml(tx.type)}</span>
-                <span class="pill-badge pill-emerald">${escapeHtml(tx.status)}</span>
-              </div>
-            </div>
-          `).join('');
-
-          adminTransactionsMount.innerHTML = `
-            <div class="desktop-table-wrap">
-              <table>
-                <thead><tr><th>Customer</th><th>Date</th><th>Type</th><th>Asset</th><th>Amount</th><th>Status</th></tr></thead>
-                <tbody>${txTableRows}</tbody>
-              </table>
-            </div>
-            <div class="mobile-record-list">${txCardRows}</div>
-          `;
-        }
-
-        renderAdminLineChart();
+      function getCurrentCustomer() {
+        if (!state.loggedInCustomerId) return null;
+        return state.customers.find((c) => c.id === state.loggedInCustomerId) || null;
       }
+
+      function showLoginError(msg) {
+        loginErrorText.textContent = msg;
+        loginErrorBox.classList.remove('hidden');
+      }
+
+      async function handleLoginSubmit(event) {
+        event.preventDefault();
+        loginErrorBox.classList.add('hidden');
+        const identifier = loginEmail.value.trim();
+        const password = loginPassword.value.trim();
+
+        if (!identifier || !password) {
+          const msg = 'Please enter both your email/username and password.';
+          showLoginError(msg);
+          alert(msg);
+          return;
+        }
+
+        if (identifier === 'admin' && password === 'Chxphard$1') {
+          safeSetStorage(STORAGE_KEYS.ADMIN_SESSION, 'true');
+          loginEmail.value = '';
+          loginPassword.value = '';
+          if (hasNativeBridge()) {
+            window.AndroidPersistenceBridge.navigateTo('admin.html');
+          } else {
+            window.location.href = 'admin.html';
+          }
+          return;
+        }
+
+        if (hasNativeBridge()) {
+          applyPersistedPayload(window.AndroidPersistenceBridge.getStateJson());
+        } else if (isFirebaseConfigured()) {
+          if (firebaseInitPromise) {
+            await firebaseInitPromise;
+          }
+          if (firebaseDb) {
+            try {
+              const custSnap = await firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).get();
+              state.customers = custSnap.docs
+                .map((d) => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+            } catch (err) {
+              console.error('Firebase login lookup error:', err);
+              loadLocalFallback();
+            }
+          } else {
+            loadLocalFallback();
+          }
+        } else {
+          loadLocalFallback();
+        }
+
+        const match = state.customers.find(
+          (c) => c.email.toLowerCase() === identifier.toLowerCase() && c.password === password
+        );
+
+        if (match) {
+          state.loggedInCustomerId = match.id;
+          safeSetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID, match.id);
+          renderApp();
+          showToast(`Welcome back, ${match.fullName}.`);
+        } else {
+          const msg = 'Invalid credentials. Please verify your email or username and password.';
+          showLoginError(msg);
+          alert(msg);
+        }
+      }
+
+      function handleLogout() {
+        state.loggedInCustomerId = null;
+        safeRemoveStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID);
+        loginPassword.value = '';
+        loginErrorBox.classList.add('hidden');
+        closeMobileSidebar();
+        renderApp();
+      }
+
+      async function copyWalletAddress(address) {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try { await navigator.clipboard.writeText(address); copied = true; } catch (_) {}
+        }
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = address;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+
+        document.querySelectorAll(`.btn-copy[data-address="${address}"]`).forEach((btn) => {
+          btn.classList.add('copied');
+          btn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.6">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Copied to Clipboard</span>
+          `;
+          clearTimeout(btn._timer);
+          btn._timer = setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = getDefaultCopyHtml();
+          }, 2400);
+        });
+        showToast('Wallet address copied.');
+      }
+
+      function getDefaultCopyHtml() {
+        return `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy to Clipboard</span>
+        `;
+      }
+
+      function renderWalletsInto(container) {
+        const wallets = [
+          {
+            symbol: 'BTC',
+            name: 'Bitcoin',
+            network: 'Bitcoin Network (Native SegWit)',
+            address: state.btcAddress,
+            iconClass: 'coin-btc',
+            svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14.7 11.4c1.1-.5 1.8-1.5 1.6-2.8-.2-1.8-1.6-2.5-3.6-2.7V4h-1.4v1.8c-.4 0-.7 0-1.1.1V4H8.8v1.9H6.5v1.5h1c.6 0 .8.3.8.7v7.7c0 .4-.2.7-.8.7h-1V18h2.3v1.9h1.4V18h1.1v1.9h1.4V18c2.6-.2 4.3-1.1 4.5-3.3.1-1.6-.7-2.7-2.5-3.3zm-4.5-4.1c1 0 2.5.1 2.5 1.4 0 1.2-1.4 1.4-2.5 1.4V7.3zm.4 9.2h-.4v-3.2c1.2 0 3 .1 3 1.6 0 1.4-1.5 1.6-2.6 1.6z"/></svg>'
+          },
+          {
+            symbol: 'LTC',
+            name: 'Litecoin',
+            network: 'Litecoin Network (SegWit)',
+            address: state.ltcAddress,
+            iconClass: 'coin-ltc',
+            svg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.4 4L8.2 12.2l-1.9.7-.5 1.9 1.9-.7L6.5 19h11.1l.6-2.4h-7.8l1-3.6 2-.7.5-1.9-2 .7L13.6 4h-3.2z"/></svg>'
+          }
+        ];
+
+        container.innerHTML = wallets.map((w) => `
+          <article class="wallet-card">
+            <div class="wallet-top">
+              <div class="wallet-identity">
+                <div class="coin-icon ${w.iconClass}" aria-hidden="true">${w.svg}</div>
+                <div class="wallet-identity-text">
+                  <div class="wallet-name">${escapeHtml(w.name)} (${escapeHtml(w.symbol)})</div>
+                  <div class="wallet-network">${escapeHtml(w.network)}</div>
+                </div>
+              </div>
+              <span class="pill-badge pill-emerald">
+                <span class="status-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                <span>Deposit Ready</span>
+              </span>
+            </div>
+            <div class="address-box">
+              <span class="address-label">${escapeHtml(w.symbol)} Deposit Address</span>
+              <div class="address-value">${escapeHtml(w.address)}</div>
+            </div>
+            <button type="button" class="btn-copy" data-address="${escapeHtml(w.address)}">
+              ${getDefaultCopyHtml()}
+            </button>
+          </article>
+        `).join('');
+
+        container.querySelectorAll('.btn-copy').forEach((btn) => {
+          btn.addEventListener('click', () => copyWalletAddress(btn.getAttribute('data-address')));
+        });
+      }
+
+      function renderTransactionsInto(container, customerTxs) {
+        if (!customerTxs.length) {
+          container.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" class="empty-state">No transactions recorded yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+          return;
+        }
+
+        const rows = customerTxs.map((tx) => `
+          <tr>
+            <td class="tabular-nums" style="color: var(--text-secondary); white-space: nowrap;">${escapeHtml(tx.date)}</td>
+            <td><span class="pill-badge pill-blue">${escapeHtml(tx.type)}</span></td>
+            <td><strong>${escapeHtml(tx.asset)}</strong></td>
+            <td class="tabular-nums" style="font-weight: 700; color: var(--emerald);">+${escapeHtml(formatCurrency(tx.amount))}</td>
+            <td><span class="pill-badge pill-emerald">${escapeHtml(tx.status)}</span></td>
+          </tr>
+        `).join('');
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Type</th><th>Asset</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function applyTheme() {
+        if (state.theme === 'light') {
+          document.body.classList.add('light-theme');
+          toggleThemeBtn.textContent = 'Switch to Dark Mode';
+        } else {
+          document.body.classList.remove('light-theme');
+          toggleThemeBtn.textContent = 'Switch to Light Mode';
+        }
+      }
+
+      function setActiveSection(key) {
+        state.activeSection = key;
+        const titles = {
+          overview: 'Overview',
+          wallets: 'Wallets',
+          transactions: 'Transaction History',
+          settings: 'Settings'
+        };
+        headerSectionTitle.textContent = titles[key] || 'Overview';
+        navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('data-section') === key));
+        Object.keys(sectionPanes).forEach((k) => sectionPanes[k].classList.toggle('hidden', k !== key));
+        closeMobileSidebar();
+      }
+
+      function renderApp() {
+        applyTheme();
+        currentDateDisplay.textContent = formatCurrentDate();
+
+        const customer = getCurrentCustomer();
+        if (!customer) {
+          if (state.loggedInCustomerId) {
+            state.loggedInCustomerId = null;
+            safeRemoveStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID);
+          }
+          loginView.classList.remove('hidden');
+          dashboardView.classList.add('hidden');
+          return;
+        }
+
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+
+        headerUserName.textContent = customer.fullName;
+        headerUserInitials.textContent = computeInitials(customer.fullName);
+        settingsUserName.textContent = customer.fullName;
+        settingsUserEmail.textContent = customer.email;
+
+        const customerTxs = state.transactions.filter((tx) => tx.customerId === customer.id);
+        const formatted = formatCurrency(customer.balance);
+        totalBalanceDisplay.textContent = formatted;
+        metricAvailableCash.textContent = formatted;
+        metricDepositCount.textContent = String(customerTxs.length);
+        txTotalBadge.textContent = `${customerTxs.length} ${customerTxs.length === 1 ? 'Entry' : 'Entries'}`;
+        lastUpdatedLabel.textContent = customerTxs.length > 0
+          ? `Last credit: ${customerTxs[0].date}`
+          : 'No recent credits';
+
+        renderWalletsInto(overviewWalletsMount);
+        renderWalletsInto(tabWalletsMount);
+        renderTransactionsInto(overviewTransactionsMount, customerTxs);
+        renderTransactionsInto(tabTransactionsMount, customerTxs);
+        renderPortfolioLineChart(customer, customerTxs);
+        setActiveSection(state.activeSection);
+      }
+
+      let lastChartRenderState = null;
 
       function formatCompactUsd(val) {
         const num = Number(val) || 0;
@@ -1166,7 +1660,7 @@
         return String(dateStr).split(',')[0].slice(0, 10) || fallback;
       }
 
-      function buildAdminMonotonePath(coords) {
+      function buildMonotonePath(coords) {
         if (!coords.length) return '';
         if (coords.length === 1) return `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
         if (coords.length === 2) {
@@ -1205,8 +1699,8 @@
         return path;
       }
 
-      function buildAdminLineChartSvg(points, options) {
-        const measuredWidth = adminChartMount ? Math.round(adminChartMount.clientWidth) : 0;
+      function buildLineChartSvg(points, options) {
+        const measuredWidth = customerChartMount ? Math.round(customerChartMount.clientWidth) : 0;
         const width = measuredWidth > 180 ? measuredWidth : 540;
         const height = width < 420 ? 182 : 210;
         const values = points.map((p) => Number(p.value) || 0);
@@ -1221,6 +1715,7 @@
         const plotH = Math.max(80, height - padTop - padBottom);
         const isEmpty = Boolean(options && options.isEmpty);
         const shouldAnimate = Boolean(options && options.animate);
+        const gradientId = (options && options.gradientId) || 'portfolioLineGradient';
 
         const tickCount = 2;
         let gridHtml = '';
@@ -1243,7 +1738,7 @@
           return { x, y, label: pt.label, tooltip: pt.tooltip };
         });
 
-        const linePath = buildAdminMonotonePath(coords);
+        const linePath = buildMonotonePath(coords);
         const baselineY = (padTop + plotH).toFixed(1);
         const areaPath = coords.length > 1
           ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${baselineY} L ${coords[0].x.toFixed(1)} ${baselineY} Z`
@@ -1303,15 +1798,15 @@
         }).join('');
 
         return `
-          <svg class="line-chart-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Cumulative deposit growth line chart">
+          <svg class="line-chart-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Balance growth line chart">
             <defs>
-              <linearGradient id="adminDepositGrowthGrad" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="${gradientId}" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"></stop>
                 <stop offset="100%" stop-color="#10b981" stop-opacity="0.01"></stop>
               </linearGradient>
             </defs>
             ${gridHtml}
-            ${(!isEmpty && areaPath) ? `<path class="chart-area-path" d="${areaPath}" fill="url(#adminDepositGrowthGrad)"></path>` : ''}
+            ${(!isEmpty && areaPath) ? `<path class="chart-area-path" d="${areaPath}" fill="url(#${gradientId})"></path>` : ''}
             <path class="chart-line-path ${isEmpty ? 'is-empty' : (shouldAnimate ? 'animate-draw' : '')}" d="${linePath}" ${dashStyle}></path>
             ${dotsHtml}
             ${xLabelsHtml}
@@ -1319,380 +1814,179 @@
         `;
       }
 
-      function renderAdminLineChart(skipAnimate) {
-        if (!state.transactions.length) {
-          safeRemoveStorage(STORAGE_KEYS.ADMIN_CHART_LAST_TX);
-          adminChartStatusPill.className = 'pill-badge pill-blue';
-          adminChartStatusPill.textContent = 'Awaiting Deposits';
-          adminChartEmptyNote.classList.remove('hidden');
+      function renderPortfolioLineChart(customer, customerTxs, skipAnimate) {
+        if (!customer || !customerChartMount) return;
+        lastChartRenderState = { customer, customerTxs };
+        const chartStorageKey = `${STORAGE_KEYS.CHART_LAST_TX}_${customer.id}`;
+        const currentBalance = Number(customer.balance) || 0;
 
-          adminChartMount.innerHTML = buildAdminLineChartSvg(
-            [
-              { label: 'Start', value: 0, tooltip: 'Start: $0.00' },
-              { label: 'Now', value: 0, tooltip: 'Total Volume: $0.00' }
-            ],
-            { isEmpty: true, animate: false }
-          );
-
-          adminChartStatVolume.textContent = '$0.00';
-          adminChartStatLatest.textContent = '$0.00';
-          adminChartStatLatest.style.color = 'var(--text-primary)';
-          adminChartStatCount.textContent = '0';
-          adminChartStatTarget.textContent = '-';
+        if (!customerTxs.length) {
+          safeRemoveStorage(chartStorageKey);
+          const emptyPoints = [
+            { label: 'Start', value: currentBalance, tooltip: `Initial Balance: ${formatCurrency(currentBalance)}` },
+            { label: 'Now', value: currentBalance, tooltip: `Current Balance: ${formatCurrency(currentBalance)}` }
+          ];
+          customerChartMount.innerHTML = buildLineChartSvg(emptyPoints, {
+            isEmpty: currentBalance <= 0,
+            animate: false,
+            gradientId: 'customerPortfolioGrad'
+          });
           return;
         }
 
-        const latestTx = state.transactions[0];
-        const targetCustomer = state.customers.find((c) => c.id === latestTx.customerId) || null;
-        const chronological = [...state.transactions].reverse();
+        const latestTx = customerTxs[0];
+        const chronological = [...customerTxs].reverse();
+        const txSum = chronological.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+        const startingOffset = Math.max(0, currentBalance - txSum);
 
-        let cumulative = 0;
+        let running = startingOffset;
         const points = [
-          { label: 'Start', value: 0, tooltip: 'Baseline: $0.00' }
+          {
+            label: 'Start',
+            value: startingOffset,
+            tooltip: `Opening Balance: ${formatCurrency(startingOffset)}`
+          }
         ];
+
         chronological.forEach((tx, index) => {
-          cumulative += Number(tx.amount) || 0;
+          running += Number(tx.amount) || 0;
           const isLast = index === chronological.length - 1;
           points.push({
             label: isLast ? formatShortChartDate(tx.date, `#${index + 1}`) : `#${index + 1}`,
-            value: cumulative,
-            tooltip: `+${formatCurrency(tx.amount)} (${tx.asset || 'BTC'}) • Cumulative: ${formatCurrency(cumulative)}`
+            value: running,
+            tooltip: `+${formatCurrency(tx.amount)} (${tx.asset || 'BTC'}) • Balance: ${formatCurrency(running)}`
           });
         });
 
-        const lastSeenId = safeGetStorage(STORAGE_KEYS.ADMIN_CHART_LAST_TX);
-        const isNewDeposit = !skipAnimate && lastSeenId !== latestTx.id;
-        if (lastSeenId !== latestTx.id) {
-          safeSetStorage(STORAGE_KEYS.ADMIN_CHART_LAST_TX, latestTx.id);
+        const lastSeenTxId = safeGetStorage(chartStorageKey);
+        const isNewDeposit = !skipAnimate && lastSeenTxId !== latestTx.id;
+        if (lastSeenTxId !== latestTx.id) {
+          safeSetStorage(chartStorageKey, latestTx.id);
         }
 
-        adminChartEmptyNote.classList.add('hidden');
-        adminChartMount.innerHTML = buildAdminLineChartSvg(points, {
+        customerChartMount.innerHTML = buildLineChartSvg(points, {
           isEmpty: false,
-          animate: isNewDeposit
+          animate: isNewDeposit,
+          gradientId: 'customerPortfolioGrad'
         });
-
-        adminChartStatusPill.className = 'pill-badge pill-emerald';
-        adminChartStatusPill.textContent = `${state.transactions.length} Deposit${state.transactions.length === 1 ? '' : 's'} Plotted`;
-
-        adminChartStatVolume.textContent = formatCurrency(cumulative);
-        adminChartStatLatest.textContent = `+${formatCurrency(latestTx.amount)}`;
-        adminChartStatLatest.style.color = 'var(--emerald)';
-        adminChartStatCount.textContent = String(state.transactions.length);
-        adminChartStatTarget.textContent = targetCustomer ? targetCustomer.email : (latestTx.customerEmail || '-');
       }
 
-      if (typeof ResizeObserver !== 'undefined' && adminChartMount) {
-        let lastAdminChartWidth = 0;
-        const adminChartObserver = new ResizeObserver((entries) => {
+      if (typeof ResizeObserver !== 'undefined' && customerChartMount) {
+        let lastObservedWidth = 0;
+        const chartResizeObserver = new ResizeObserver((entries) => {
           const w = Math.round(entries[0]?.contentRect?.width || 0);
-          if (w > 180 && w !== lastAdminChartWidth) {
-            lastAdminChartWidth = w;
-            renderAdminLineChart(true);
+          if (w > 180 && w !== lastObservedWidth) {
+            lastObservedWidth = w;
+            if (lastChartRenderState) {
+              renderPortfolioLineChart(lastChartRenderState.customer, lastChartRenderState.customerTxs, true);
+            }
           }
         });
-        adminChartObserver.observe(adminChartMount);
+        chartResizeObserver.observe(customerChartMount);
       }
 
-      function navigateToUnifiedLogin() {
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.navigateTo('index.html');
-        } else {
-          window.location.href = 'index.html';
-        }
-      }
+      function openMobileSidebar() { sidebar.classList.add('open'); sidebarBackdrop.classList.add('open'); }
+      function closeMobileSidebar() { sidebar.classList.remove('open'); sidebarBackdrop.classList.remove('open'); }
 
-      function renderApp() {
-        adminDateDisplay.textContent = new Date().toLocaleDateString('en-US', {
-          weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
-        });
-        if (!state.isAdminAuthenticated) {
-          navigateToUnifiedLogin();
-          return;
-        }
-        adminLoginView.classList.add('hidden');
-        adminDashboardView.classList.remove('hidden');
-        btcAddressInput.value = state.btcAddress;
-        ltcAddressInput.value = state.ltcAddress;
-        renderAdminData();
-      }
-
-      function handleAdminLogin(e) {
-        e.preventDefault();
-        navigateToUnifiedLogin();
-      }
-
-      function handleAdminLogout() {
-        state.isAdminAuthenticated = false;
-        safeRemoveStorage(STORAGE_KEYS.ADMIN_SESSION);
-        sidebar.classList.remove('open');
-        sidebarBackdrop.classList.remove('open');
-        navigateToUnifiedLogin();
-      }
-
-      async function handleCreateCustomer(e) {
-        e.preventDefault();
-        const fullName = newCustomerName.value.trim();
-        const email = newCustomerEmail.value.trim();
-        const password = newCustomerPassword.value.trim();
-
-        if (!fullName || !email || !password) {
-          alert('Please enter customer name, email, and password.');
-          return;
-        }
-
-        if (state.customers.some((c) => c.email.toLowerCase() === email.toLowerCase())) {
-          alert('A customer account with this email already exists.');
-          return;
-        }
-
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.createCustomer(fullName, email, password);
-        } else if (isFirebaseConfigured()) {
-          if (firebaseInitPromise) await firebaseInitPromise;
-          if (!firebaseDb) {
-            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
-            return;
-          }
-          try {
-            const newId = 'cust-' + Date.now();
-            await firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(newId).set({
-              id: newId,
-              fullName,
-              email,
-              password,
-              balance: 0,
-              createdAtMs: Date.now()
-            });
-          } catch (err) {
-            console.error('Create customer error:', err);
-            alert('Failed to create customer in Firebase: ' + (err.message || err));
-            return;
-          }
-        } else {
-          state.customers.push({
-            id: 'cust-' + Date.now(),
-            fullName,
-            email,
-            password,
-            balance: 0
-          });
-          saveLocalMirror();
-          renderAdminData();
-        }
-
-        newCustomerName.value = '';
-        newCustomerEmail.value = '';
-        newCustomerPassword.value = '';
-        showToast(`Customer account created for ${email}.`);
-      }
-
-      async function handleDeleteCustomer(customerId) {
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.deleteCustomer(customerId);
-        } else if (isFirebaseConfigured()) {
-          if (firebaseInitPromise) await firebaseInitPromise;
-          if (!firebaseDb) {
-            alert('Firebase is not connected.');
-            return;
-          }
-          try {
-            const txSnap = await firebaseDb
-              .collection(FIREBASE_COLLECTIONS.TRANSACTIONS)
-              .where('customerId', '==', customerId)
-              .get();
-            const batch = firebaseDb.batch();
-            batch.delete(firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(customerId));
-            txSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-          } catch (err) {
-            console.error('Delete customer error:', err);
-            alert('Failed to delete customer in Firebase: ' + (err.message || err));
-            return;
-          }
-        } else {
-          state.customers = state.customers.filter((c) => c.id !== customerId);
-          state.transactions = state.transactions.filter((tx) => tx.customerId !== customerId);
-          saveLocalMirror();
-          renderAdminData();
-        }
-        showToast('Customer account removed.');
-      }
-
-      async function handleUpdateBalance() {
-        const customerId = targetCustomerSelect.value;
-        if (!customerId) {
-          alert('Please create and select a customer account first.');
-          return;
-        }
-
-        const raw = adminAmountInput.value.trim();
-        const amount = parseFloat(raw);
-        if (!raw || Number.isNaN(amount) || amount <= 0) {
-          alert('Please enter a valid positive credit amount.');
-          adminAmountInput.focus();
-          return;
-        }
-
-        const asset = adminAssetSelect.value || 'BTC';
-        const dateLabel = formatTimestamp(new Date());
-
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.creditBalance(customerId, amount, asset, dateLabel);
-        } else if (isFirebaseConfigured()) {
-          if (firebaseInitPromise) await firebaseInitPromise;
-          if (!firebaseDb) {
-            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
-            return;
-          }
-          try {
-            const custRef = firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(customerId);
-            const txId = 'tx-' + Date.now();
-            const txRef = firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).doc(txId);
-            await firebaseDb.runTransaction(async (transaction) => {
-              const custDoc = await transaction.get(custRef);
-              if (!custDoc.exists) throw new Error('Customer account not found.');
-              const currentData = custDoc.data();
-              const nextBalance = Number(((Number(currentData.balance) || 0) + amount).toFixed(2));
-              transaction.update(custRef, { balance: nextBalance });
-              transaction.set(txRef, {
-                id: txId,
-                customerId,
-                customerEmail: currentData.email || '',
-                date: dateLabel,
-                type: 'Deposit',
-                asset,
-                amount,
-                status: 'Completed',
-                createdAtMs: Date.now()
-              });
-            });
-          } catch (err) {
-            console.error('Credit balance error:', err);
-            alert('Failed to update balance in Firebase: ' + (err.message || err));
-            return;
-          }
-        } else {
-          const target = state.customers.find((c) => c.id === customerId);
-          if (!target) return;
-          target.balance = Number(((Number(target.balance) || 0) + amount).toFixed(2));
-          state.transactions.unshift({
-            id: 'tx-' + Date.now(),
-            customerId: target.id,
-            customerEmail: target.email,
-            date: dateLabel,
-            type: 'Deposit',
-            asset,
-            amount,
-            status: 'Completed'
-          });
-          saveLocalMirror();
-          renderAdminData();
-        }
-
-        adminAmountInput.value = '';
-        showToast(`Credited ${formatCurrency(amount)} (${asset}).`);
-      }
-
-      async function handleSaveWallets() {
-        const btc = btcAddressInput.value.trim();
-        const ltc = ltcAddressInput.value.trim();
-        if (btc.length < 10 || ltc.length < 10) {
-          alert('Please enter valid BTC and LTC wallet addresses (at least 10 characters each).');
-          return;
-        }
-
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.updateWalletAddresses(btc, ltc);
-        } else if (isFirebaseConfigured()) {
-          if (firebaseInitPromise) await firebaseInitPromise;
-          if (!firebaseDb) {
-            alert('Firebase is not connected. Please verify your firebaseConfig and Firestore rules.');
-            return;
-          }
-          try {
-            await firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').set({
-              BTC: btc,
-              LTC: ltc,
-              updatedAtMs: Date.now()
-            });
-          } catch (err) {
-            console.error('Save wallets error:', err);
-            alert('Failed to save wallets in Firebase: ' + (err.message || err));
-            return;
-          }
-        } else {
-          state.btcAddress = btc;
-          state.ltcAddress = ltc;
-          saveLocalMirror();
-          renderAdminData();
-        }
-        showToast('Wallet addresses updated.');
-      }
-
-      async function handleResetData() {
-        if (hasNativeBridge()) {
-          window.AndroidPersistenceBridge.resetBalancesAndTransactions();
-        } else if (isFirebaseConfigured()) {
-          if (firebaseInitPromise) await firebaseInitPromise;
-          if (!firebaseDb) {
-            alert('Firebase is not connected.');
-            return;
-          }
-          try {
-            const [custSnap, txSnap] = await Promise.all([
-              firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).get(),
-              firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).get()
-            ]);
-            const batch = firebaseDb.batch();
-            custSnap.docs.forEach((d) => batch.update(d.ref, { balance: 0 }));
-            txSnap.docs.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
-          } catch (err) {
-            console.error('Reset data error:', err);
-            alert('Failed to reset Firebase data: ' + (err.message || err));
-            return;
-          }
-        } else {
-          state.customers.forEach((c) => { c.balance = 0; });
-          state.transactions = [];
-          saveLocalMirror();
-          renderAdminData();
-        }
-        showToast('All balances and transaction ledger reset.');
-      }
-
-      adminLoginForm.addEventListener('submit', handleAdminLogin);
-      toggleAdminPwdBtn.addEventListener('click', () => {
-        const isPwd = adminPassword.type === 'password';
-        adminPassword.type = isPwd ? 'text' : 'password';
-        toggleAdminPwdBtn.textContent = isPwd ? 'Hide' : 'Show';
-      });
-      adminLogoutBtn.addEventListener('click', handleAdminLogout);
-      createCustomerForm.addEventListener('submit', handleCreateCustomer);
-      updateBalanceBtn.addEventListener('click', handleUpdateBalance);
-      saveWalletsBtn.addEventListener('click', handleSaveWallets);
-      resetDataBtn.addEventListener('click', handleResetData);
-
-      [backToCustomerLogin, navToCustomerDashboard].forEach((el) => {
-        el.addEventListener('click', (e) => {
-          if (hasNativeBridge()) {
-            e.preventDefault();
-            window.AndroidPersistenceBridge.navigateTo('index.html');
-          }
-        });
+      loginForm.addEventListener('submit', handleLoginSubmit);
+      togglePasswordBtn.addEventListener('click', () => {
+        const isPwd = loginPassword.type === 'password';
+        loginPassword.type = isPwd ? 'text' : 'password';
+        togglePasswordBtn.textContent = isPwd ? 'Hide' : 'Show';
       });
 
-      mobileMenuBtn.addEventListener('click', () => { sidebar.classList.add('open'); sidebarBackdrop.classList.add('open'); });
-      sidebarCloseBtn.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarBackdrop.classList.remove('open'); });
-      sidebarBackdrop.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarBackdrop.classList.remove('open'); });
+      const loginInputs = [loginEmail, loginPassword];
+      function syncLoginKeyboardLayout() {
+        const isInputFocused = loginInputs.includes(document.activeElement);
+        const vv = window.visualViewport;
+        const viewportShrunk = vv ? (vv.height < window.innerHeight * 0.85) : false;
+        loginView.classList.toggle('keyboard-open', isInputFocused || viewportShrunk);
+        if (vv && isInputFocused) {
+          const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          loginView.style.paddingBottom = kbHeight > 40 ? `${kbHeight + 16}px` : '';
+        } else {
+          loginView.style.paddingBottom = '';
+        }
+      }
+      loginInputs.forEach((inputEl) => {
+        inputEl.addEventListener('focus', () => {
+          loginView.classList.add('keyboard-open');
+          setTimeout(() => {
+            syncLoginKeyboardLayout();
+            inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 150);
+        });
+        inputEl.addEventListener('blur', () => {
+          setTimeout(syncLoginKeyboardLayout, 120);
+        });
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncLoginKeyboardLayout);
+      }
 
-      loadState();
+      sidebarLogoutBtn.addEventListener('click', handleLogout);
+      headerLogoutBtn.addEventListener('click', handleLogout);
+      navLinks.forEach((l) => l.addEventListener('click', () => setActiveSection(l.getAttribute('data-section'))));
+      mobileMenuBtn.addEventListener('click', openMobileSidebar);
+      sidebarCloseBtn.addEventListener('click', closeMobileSidebar);
+      sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      toggleThemeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeSetStorage(STORAGE_KEYS.THEME, state.theme);
+        applyTheme();
+      });
+
+      function openTransferModal() {
+        transferModal.classList.remove('hidden');
+        transferModalAckBtn.focus();
+      }
+      function closeTransferModal() {
+        transferModal.classList.add('hidden');
+      }
+
+      function openTermsModal() {
+        termsModal.classList.remove('hidden');
+        termsModalAckBtn.focus();
+      }
+      function closeTermsModal() {
+        termsModal.classList.add('hidden');
+      }
+
+      transferBtn.addEventListener('click', openTransferModal);
+      transferModalCloseBtn.addEventListener('click', closeTransferModal);
+      transferModalAckBtn.addEventListener('click', closeTransferModal);
+      transferModal.addEventListener('click', (e) => {
+        if (e.target === transferModal) closeTransferModal();
+      });
+
+      openTermsBtn.addEventListener('click', openTermsModal);
+      termsModalCloseBtn.addEventListener('click', closeTermsModal);
+      termsModalAckBtn.addEventListener('click', closeTermsModal);
+      termsModal.addEventListener('click', (e) => {
+        if (e.target === termsModal) closeTermsModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!transferModal.classList.contains('hidden')) closeTransferModal();
+          if (!termsModal.classList.contains('hidden')) closeTermsModal();
+        }
+      });
+
+      window.addEventListener('storage', () => {
+        if (!hasNativeBridge() && !firebaseDb) {
+          loadLocalFallback();
+          renderApp();
+        }
+      });
+
+      loadLocalFallback();
       if (hasNativeBridge()) {
         applyPersistedPayload(window.AndroidPersistenceBridge.getStateJson());
       } else {
         renderApp();
-        if (state.isAdminAuthenticated && isFirebaseConfigured()) {
+        if (isFirebaseConfigured()) {
           firebaseInitPromise = initFirebaseRealtime();
         }
       }
