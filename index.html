@@ -316,7 +316,25 @@
         var(--bg-surface);
       display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
     }
-    .card-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .account-header-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+    .account-type-line {
+      display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap;
+    }
+    .account-type-tag {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-primary);
+    }
+    .account-masked-num {
+      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;
+      letter-spacing: 0.06em; color: var(--text-secondary);
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      padding: 3px 9px; border-radius: 6px;
+    }
+    .card-eyebrow { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin-bottom: 6px; }
     .eyebrow-label { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); }
     .pill-badge {
       display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
@@ -326,11 +344,53 @@
     .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
     .pill-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.25); }
     body.light-theme .pill-blue { color: #2563eb; }
-    .balance-amount { font-size: clamp(1.9rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 6px; white-space: nowrap; }
-    .balance-sub { font-size: 0.84rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .balance-actions { margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .balance-hero-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(160px, 0.85fr);
+      align-items: stretch;
+      gap: 20px;
+    }
+    .balance-primary {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .balance-amount {
+      font-size: clamp(2.15rem, 6.2vw, 3.65rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.04; margin: 0 0 8px;
+      white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .balance-sub { font-size: 0.82rem; color: var(--text-secondary); display: flex; align-items: center; justify-content: flex-start; gap: 6px; flex-wrap: wrap; line-height: 1.4; text-align: left; }
+    .maturity-aside {
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-evenly; gap: 10px;
+      padding: 16px 18px; border-radius: var(--radius-md);
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      min-width: 0; text-align: left;
+    }
+    .maturity-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; width: 100%; }
+    .maturity-item + .maturity-item {
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .maturity-label {
+      font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-muted); white-space: nowrap;
+    }
+    .maturity-value {
+      font-size: clamp(0.95rem, 2.4vw, 1.15rem); font-weight: 700;
+      color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+    .maturity-value.maturity-amount-value {
+      font-size: clamp(1.32rem, 3.8vw, 2.05rem); font-weight: 800;
+      letter-spacing: -0.02em; line-height: 1.1;
+    }
+    .maturity-value.has-value { color: var(--emerald); }
+    .balance-actions { margin-top: 18px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; }
     .btn-transfer {
-      min-height: 48px; padding: 11px 22px; border-radius: var(--radius-md);
+      min-height: 48px; padding: 11px 24px; border-radius: var(--radius-md);
       background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
       color: #ffffff; font-weight: 600; font-size: 0.9rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -340,13 +400,13 @@
     .btn-transfer:hover { filter: brightness(1.08); }
     .btn-transfer:active { transform: scale(0.985); }
     .balance-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
-    .metric-item { min-width: 0; }
+    .metric-item { min-width: 0; text-align: left; }
     .metric-item-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .metric-item-value { font-size: clamp(0.84rem, 2.5vw, 0.98rem); font-weight: 700; white-space: nowrap; }
 
     /* ================= WALLETS ================= */
-    .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .section-title-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .section-header { display: flex; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .section-title-group { display: flex; flex-direction: row; align-items: center; gap: 10px; min-width: 0; text-align: left; }
     .section-icon {
       width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
       background: rgba(59, 130, 246, 0.12); color: var(--accent-primary);
@@ -359,22 +419,22 @@
     .wallet-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
-      display: flex; flex-direction: column; gap: 16px; min-width: 0;
+      display: flex; flex-direction: column; gap: 16px; min-width: 0; text-align: left;
     }
-    .wallet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .wallet-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .wallet-identity-text { min-width: 0; }
+    .wallet-top { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+    .wallet-identity { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .wallet-identity-text { min-width: 0; max-width: 100%; }
     .coin-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .coin-btc { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
     .coin-ltc { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
     .wallet-name { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .wallet-network { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .address-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .address-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; text-align: left; }
     .address-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
     .address-value {
-      font-family: var(--font-mono); font-size: 0.8rem;
+      font-family: var(--font-mono); font-size: 0.8rem; max-width: 100%;
       white-space: nowrap; overflow-x: auto; scrollbar-width: thin;
-      color: var(--text-primary); padding-bottom: 2px;
+      color: var(--text-primary); padding-bottom: 2px; text-align: left;
     }
     .btn-copy {
       width: 100%; padding: 11px 14px; border-radius: var(--radius-md);
@@ -394,13 +454,13 @@
       text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary);
       border-bottom: 1px solid var(--border-subtle);
     }
-    td { padding: 14px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    td { text-align: left; padding: 14px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
     tbody tr:last-child td { border-bottom: none; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.875rem; }
 
     /* ================= SETTINGS ================= */
     .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
+    .setting-row { display: flex; flex-direction: row; align-items: center; justify-content: space-between; text-align: left; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
     .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
     .btn-secondary {
       padding: 9px 14px; border-radius: 10px; background: var(--bg-surface-elevated);
@@ -461,16 +521,22 @@
     /* ================= PORTFOLIO LINE CHART ================= */
     .chart-card {
       background: var(--bg-surface);
-      padding: 16px 14px 10px;
+      padding: 16px 16px 10px 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
     #customerChartMount {
       width: 100%;
       min-height: 180px;
+      text-align: left;
     }
     .line-chart-svg {
       width: 100%;
       height: auto;
       display: block;
+      margin: 0;
     }
     .chart-grid-line {
       stroke: var(--border-subtle);
@@ -529,7 +595,16 @@
       .topbar { padding: 14px 16px; }
       .content-container { padding: 18px 16px 32px; }
       .user-meta { display: none; }
+      .card { padding: 20px 16px; }
+      .balance-hero-row { grid-template-columns: minmax(0, 1.25fr) minmax(134px, 0.85fr); gap: 12px; }
+      .balance-amount { font-size: clamp(1.85rem, 6.6vw, 2.55rem); }
+      .maturity-aside { padding: 12px 13px; gap: 8px; }
+      .maturity-value.maturity-amount-value { font-size: clamp(1.22rem, 4.4vw, 1.7rem); }
+      .maturity-item + .maturity-item { padding-top: 8px; }
       .balance-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    }
+    @media (max-width: 370px) {
+      .balance-hero-row { grid-template-columns: 1fr; gap: 14px; }
     }
   </style>
 </head>
@@ -708,36 +783,54 @@
         <div id="section-overview" class="section-pane" style="display: flex; flex-direction: column; gap: 24px;">
           <div class="card balance-card">
             <div>
-              <div class="card-eyebrow">
-                <span class="eyebrow-label">Total Balance</span>
-                <span class="pill-badge pill-emerald">
-                  <span class="status-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
-                  <span>Live Account</span>
-                </span>
+              <div class="account-header-bar">
+                <div class="account-type-line" aria-label="Account Type and Masked Number">
+                  <span id="accountTypeDisplay" class="account-type-tag">ADV BROKERAGE</span>
+                  <span id="accountMaskedDisplay" class="account-masked-num tabular-nums">********4082</span>
+                </div>
               </div>
-              <div id="totalBalanceDisplay" class="balance-amount tabular-nums">$0.00</div>
-              <div class="balance-sub">
-                <span>Portfolio Valuation (USD)</span>
-                <span>&bull;</span>
-                <span id="lastUpdatedLabel">No recent credits</span>
-              </div>
-              <div class="balance-actions">
-                <button type="button" id="transferBtn" class="btn-transfer">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M17 1l4 4-4 4"></path>
-                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-                    <path d="M7 23l-4-4 4-4"></path>
-                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-                  </svg>
-                  <span>Transfer</span>
-                </button>
+              <div class="balance-hero-row">
+                <div class="balance-primary">
+                  <div style="width: 100%;">
+                    <div class="card-eyebrow">
+                      <span class="eyebrow-label">Total Balance</span>
+                    </div>
+                    <div id="totalBalanceDisplay" class="balance-amount tabular-nums">$0.00</div>
+                    <div class="balance-sub">
+                      <span>Portfolio Valuation (USD)</span>
+                      <span>&bull;</span>
+                      <span id="lastUpdatedLabel">No recent credits</span>
+                    </div>
+                  </div>
+                  <div class="balance-actions">
+                    <button type="button" id="transferBtn" class="btn-transfer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 1l4 4-4 4"></path>
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                        <path d="M7 23l-4-4 4-4"></path>
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                      </svg>
+                      <span>Transfer</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="maturity-aside" aria-label="Account Maturity Summary">
+                  <div class="maturity-item">
+                    <span class="maturity-label">Maturity Amount</span>
+                    <span id="maturityAmountDisplay" class="maturity-value maturity-amount-value tabular-nums">$0.00</span>
+                  </div>
+                  <div class="maturity-item">
+                    <span class="maturity-label">Maturity Date</span>
+                    <span id="maturityDateDisplay" class="maturity-value tabular-nums">Not Set</span>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div class="balance-metrics">
               <div class="metric-item">
-                <div class="metric-item-label">Available Cash</div>
-                <div id="metricAvailableCash" class="metric-item-value tabular-nums">$0.00</div>
+                <div class="metric-item-label">Member Since</div>
+                <div id="metricMemberSince" class="metric-item-value tabular-nums">11/12/2026</div>
               </div>
               <div class="metric-item">
                 <div class="metric-item-label">Total Deposits</div>
@@ -871,6 +964,24 @@
                 <div>
                   <div class="form-label" style="margin-bottom: 2px;">Registered Email</div>
                   <div style="font-size: 0.9rem;" id="settingsUserEmail">-</div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="form-label" style="margin-bottom: 2px;">Account Type</div>
+                  <div style="font-weight: 600; font-size: 0.9rem;" id="settingsAccountType">ADV BROKERAGE</div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="form-label" style="margin-bottom: 2px;">Account Number</div>
+                  <div class="tabular-nums" style="font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem;" id="settingsAccountNumber">-</div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="form-label" style="margin-bottom: 2px;">Member Since</div>
+                  <div class="tabular-nums" style="font-size: 0.9rem;" id="settingsMemberSince">11/12/2026</div>
                 </div>
               </div>
             </div>
@@ -1075,11 +1186,18 @@
       const headerUserInitials = document.getElementById('headerUserInitials');
       const settingsUserName = document.getElementById('settingsUserName');
       const settingsUserEmail = document.getElementById('settingsUserEmail');
+      const settingsAccountType = document.getElementById('settingsAccountType');
+      const settingsAccountNumber = document.getElementById('settingsAccountNumber');
+      const settingsMemberSince = document.getElementById('settingsMemberSince');
 
       const sidebarLogoutBtn = document.getElementById('sidebarLogoutBtn');
       const headerLogoutBtn = document.getElementById('headerLogoutBtn');
+      const accountTypeDisplay = document.getElementById('accountTypeDisplay');
+      const accountMaskedDisplay = document.getElementById('accountMaskedDisplay');
       const totalBalanceDisplay = document.getElementById('totalBalanceDisplay');
-      const metricAvailableCash = document.getElementById('metricAvailableCash');
+      const maturityAmountDisplay = document.getElementById('maturityAmountDisplay');
+      const maturityDateDisplay = document.getElementById('maturityDateDisplay');
+      const metricMemberSince = document.getElementById('metricMemberSince');
       const metricDepositCount = document.getElementById('metricDepositCount');
       const lastUpdatedLabel = document.getElementById('lastUpdatedLabel');
       const txTotalBadge = document.getElementById('txTotalBadge');
@@ -1125,6 +1243,42 @@
         });
       }
 
+      function formatMaturityDateDisplay(dateStr) {
+        const clean = String(dateStr || '').trim();
+        if (!clean) return 'Not Set';
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (isoMatch) {
+          const year = Number(isoMatch[1]);
+          const month = Number(isoMatch[2]) - 1;
+          const day = Number(isoMatch[3]);
+          const localDate = new Date(year, month, day);
+          if (!Number.isNaN(localDate.getTime())) {
+            return localDate.toLocaleDateString('en-US', {
+              month: 'short', day: 'numeric', year: 'numeric'
+            });
+          }
+        }
+        return clean;
+      }
+
+      function formatMemberSinceDisplay(dateStr) {
+        const clean = String(dateStr || '').trim();
+        if (!clean) return '11/12/2026';
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(clean);
+        if (isoMatch) {
+          return `${isoMatch[2]}/${isoMatch[3]}/${isoMatch[1]}`;
+        }
+        return clean;
+      }
+
+      function maskAccountNumber(accountNum) {
+        const clean = String(accountNum || '').trim();
+        if (!clean) return '********4082';
+        const last4 = clean.slice(-4);
+        const maskLen = Math.max(8, clean.length - 4);
+        return '*'.repeat(maskLen) + last4;
+      }
+
       function computeInitials(fullName) {
         const parts = String(fullName || 'Client').trim().split(/\s+/);
         return parts.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'C';
@@ -1161,7 +1315,12 @@
             fullName: 'Jordan Vance',
             email: 'demo@meridiancapital.com',
             password: 'DemoUser#2026',
-            balance: 14850.00
+            balance: 14850.00,
+            maturityAmount: 0,
+            maturityDate: '',
+            accountType: 'ADV BROKERAGE',
+            accountNumber: '849201944082',
+            memberSince: '2026-11-12'
           }];
           const demoTxs = [{
             id: 'tx-demo-001',
@@ -1266,6 +1425,11 @@
                 email: 'demo@meridiancapital.com',
                 password: 'DemoUser#2026',
                 balance: 14850.00,
+                maturityAmount: 0,
+                maturityDate: '',
+                accountType: 'ADV BROKERAGE',
+                accountNumber: '849201944082',
+                memberSince: '2026-11-12',
                 createdAtMs: Date.now()
               });
               batch.set(db.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).doc('tx-demo-001'), {
@@ -1619,15 +1783,29 @@
         loginView.classList.add('hidden');
         dashboardView.classList.remove('hidden');
 
+        const acctType = (customer.accountType && String(customer.accountType).trim()) || 'ADV BROKERAGE';
+        const acctNum = (customer.accountNumber && String(customer.accountNumber).trim()) || '849201944082';
+        const memberSinceFormatted = formatMemberSinceDisplay(customer.memberSince);
+
         headerUserName.textContent = customer.fullName;
         headerUserInitials.textContent = computeInitials(customer.fullName);
         settingsUserName.textContent = customer.fullName;
         settingsUserEmail.textContent = customer.email;
+        settingsAccountType.textContent = acctType;
+        settingsAccountNumber.textContent = acctNum;
+        settingsMemberSince.textContent = memberSinceFormatted;
+
+        accountTypeDisplay.textContent = acctType;
+        accountMaskedDisplay.textContent = maskAccountNumber(acctNum);
 
         const customerTxs = state.transactions.filter((tx) => tx.customerId === customer.id);
         const formatted = formatCurrency(customer.balance);
         totalBalanceDisplay.textContent = formatted;
-        metricAvailableCash.textContent = formatted;
+        const maturityAmt = Number(customer.maturityAmount) || 0;
+        maturityAmountDisplay.textContent = formatCurrency(maturityAmt);
+        maturityAmountDisplay.classList.toggle('has-value', maturityAmt > 0);
+        maturityDateDisplay.textContent = formatMaturityDateDisplay(customer.maturityDate);
+        metricMemberSince.textContent = memberSinceFormatted;
         metricDepositCount.textContent = String(customerTxs.length);
         txTotalBadge.textContent = `${customerTxs.length} ${customerTxs.length === 1 ? 'Entry' : 'Entries'}`;
         lastUpdatedLabel.textContent = customerTxs.length > 0
@@ -1707,7 +1885,7 @@
         const rawMax = Math.max(...values, 0);
         const yMax = rawMax > 0 ? rawMax * 1.15 : 100;
         const topLabelLen = rawMax > 0 ? formatCompactUsd(yMax).length : 2;
-        const padLeft = Math.max(42, Math.min(62, topLabelLen * 8 + 14));
+        const padLeft = rawMax > 0 ? Math.max(38, Math.min(56, topLabelLen * 8 + 10)) : 32;
         const padRight = 14;
         const padTop = 14;
         const padBottom = 28;
