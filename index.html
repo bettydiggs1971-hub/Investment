@@ -142,7 +142,8 @@
       padding: 20px 22px;
     }
     .login-shell.keyboard-open .login-footer { display: none; }
-    .login-shell.keyboard-open .brand-lockup { margin-bottom: 14px; }
+    .login-shell.keyboard-open .brand-lockup { margin-bottom: 12px; }
+    .login-shell.keyboard-open .fdic-official-sign { display: none; }
     .login-shell.keyboard-open .login-caption { margin-bottom: 14px; }
     .login-shell.keyboard-open .form-group { margin-bottom: 12px; }
     @media (max-height: 620px) {
@@ -158,11 +159,12 @@
       .login-card {
         padding: 20px 22px;
       }
-      .login-shell .brand-lockup { margin-bottom: 14px; }
+      .login-shell .brand-lockup { margin-bottom: 12px; }
+      .login-shell .fdic-official-sign { margin-bottom: 14px; }
       .login-shell .login-caption { margin-bottom: 14px; }
       .login-shell .form-group { margin-bottom: 12px; }
     }
-    .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
     .brand-badge {
       width: 44px; height: 44px; border-radius: 12px;
       background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
@@ -171,6 +173,39 @@
     }
     .brand-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
     .brand-subtitle { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; }
+    .fdic-official-sign {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      background: rgba(12, 19, 34, 0.72);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+    }
+    .fdic-wordmark {
+      height: 15px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
+      color: #ffffff;
+    }
+    .fdic-statement {
+      font-size: 0.69rem;
+      line-height: 1.28;
+      font-style: italic;
+      font-weight: 500;
+      color: #e2e8f0;
+      letter-spacing: -0.005em;
+    }
+    body.light-theme .fdic-official-sign {
+      background: #f8fafc;
+      border-color: rgba(0, 50, 86, 0.16);
+      color: #003256;
+    }
+    body.light-theme .fdic-wordmark { color: #003256; }
+    body.light-theme .fdic-statement { color: #1e293b; }
     .login-heading { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
     .login-caption { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 24px; }
     .form-group { margin-bottom: 16px; }
@@ -428,7 +463,7 @@
     }
     .section-title { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
     .section-subtitle { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
-    .wallets-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .wallets-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
     .wallet-card {
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-card);
@@ -440,8 +475,10 @@
     .coin-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .coin-btc { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
     .coin-ltc { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
-    .coin-bank { background: rgba(59, 130, 246, 0.14); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-    body.light-theme .coin-bank { color: #2563eb; }
+    .coin-wire, .coin-bank { background: rgba(59, 130, 246, 0.14); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .coin-ach { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    body.light-theme .coin-wire, body.light-theme .coin-bank { color: #2563eb; }
+    body.light-theme .coin-ach { color: #059669; }
     .wallet-name { font-size: 0.96rem; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
     .wallet-network { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.3; margin-top: 2px; }
     .address-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; text-align: left; }
@@ -706,6 +743,13 @@
           </div>
         </div>
 
+        <div class="fdic-official-sign" role="note" aria-label="FDIC Official Digital Sign">
+          <svg class="fdic-wordmark" width="44" height="15" viewBox="0 0 88 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <text x="0" y="23" fill="currentColor" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="0.4">FDIC</text>
+          </svg>
+          <span class="fdic-statement">FDIC-Insured - Backed by the full faith and credit of the U.S. Government</span>
+        </div>
+
         <h1 class="login-heading">Sign in</h1>
         <p class="login-caption">Sign in with your brokerage account credentials to access your portfolio.</p>
 
@@ -939,7 +983,7 @@
                   <p class="section-subtitle">Copy your assigned crypto wallet address or bank transfer details below to fund your brokerage account.</p>
                 </div>
               </div>
-              <span class="pill-badge pill-blue">3 Deposit Methods</span>
+              <span class="pill-badge pill-blue">4 Deposit Methods</span>
             </div>
             <div id="overviewWalletsMount" class="wallets-grid"></div>
           </section>
@@ -978,8 +1022,8 @@
                   </svg>
                 </div>
                 <div>
-                  <h3 class="section-title">Deposit Wallets &amp; Bank Transfer</h3>
-                  <p class="section-subtitle">Verified crypto addresses and Domestic Wire / ACH instructions assigned to your brokerage account.</p>
+                  <h3 class="section-title">Deposit Wallets &amp; Bank Transfers</h3>
+                  <p class="section-subtitle">Verified crypto addresses, Domestic Wire Transfer, and ACH Transfer instructions assigned to your brokerage account.</p>
                 </div>
               </div>
               <span class="pill-badge pill-emerald">
@@ -1201,10 +1245,14 @@
       const DEFAULT_ADDRESSES = {
         BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
         LTC: 'ltc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el',
-        BANK_NAME: 'Meridian Custody Bank, N.A.',
-        BANK_ROUTING: '021000021',
-        BANK_ACCOUNT: '482910447820',
-        BANK_BENEFICIARY: 'Meridian Capital Custody LLC'
+        WIRE_BANK_NAME: 'Meridian Custody Bank, N.A.',
+        WIRE_ROUTING: '021000021',
+        WIRE_ACCOUNT: '482910447820',
+        WIRE_BENEFICIARY: 'Meridian Capital Custody LLC',
+        ACH_BANK_NAME: 'Meridian Clearing Bank, N.A.',
+        ACH_ROUTING: '026009593',
+        ACH_ACCOUNT: '482910449105',
+        ACH_BENEFICIARY: 'Meridian Capital Custody LLC'
       };
 
       const STORAGE_KEYS = {
@@ -1235,10 +1283,14 @@
         customers: [],
         btcAddress: DEFAULT_ADDRESSES.BTC,
         ltcAddress: DEFAULT_ADDRESSES.LTC,
-        bankName: DEFAULT_ADDRESSES.BANK_NAME,
-        bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
-        bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
-        bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
+        wireBankName: DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+        wireRoutingNumber: DEFAULT_ADDRESSES.WIRE_ROUTING,
+        wireAccountNumber: DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+        wireBeneficiary: DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+        achBankName: DEFAULT_ADDRESSES.ACH_BANK_NAME,
+        achRoutingNumber: DEFAULT_ADDRESSES.ACH_ROUTING,
+        achAccountNumber: DEFAULT_ADDRESSES.ACH_ACCOUNT,
+        achBeneficiary: DEFAULT_ADDRESSES.ACH_BENEFICIARY,
         transactions: [],
         activeSection: 'overview',
         theme: 'dark'
@@ -1460,12 +1512,7 @@
             if (Array.isArray(customers)) state.customers = customers;
             const wallets = JSON.parse(safeGetStorage(STORAGE_KEYS.WALLETS) || 'null');
             if (wallets) {
-              if (wallets.BTC) state.btcAddress = wallets.BTC;
-              if (wallets.LTC) state.ltcAddress = wallets.LTC;
-              if (wallets.bankName) state.bankName = wallets.bankName;
-              if (wallets.bankRoutingNumber) state.bankRoutingNumber = wallets.bankRoutingNumber;
-              if (wallets.bankAccountNumber) state.bankAccountNumber = wallets.bankAccountNumber;
-              if (wallets.bankBeneficiary) state.bankBeneficiary = wallets.bankBeneficiary;
+              applyWalletDocData(wallets);
             }
             const txs = JSON.parse(safeGetStorage(STORAGE_KEYS.TRANSACTIONS) || '[]');
             if (Array.isArray(txs)) state.transactions = txs;
@@ -1479,10 +1526,14 @@
         safeSetStorage(STORAGE_KEYS.WALLETS, JSON.stringify({
           BTC: state.btcAddress,
           LTC: state.ltcAddress,
-          bankName: state.bankName,
-          bankRoutingNumber: state.bankRoutingNumber,
-          bankAccountNumber: state.bankAccountNumber,
-          bankBeneficiary: state.bankBeneficiary
+          wireBankName: state.wireBankName,
+          wireRoutingNumber: state.wireRoutingNumber,
+          wireAccountNumber: state.wireAccountNumber,
+          wireBeneficiary: state.wireBeneficiary,
+          achBankName: state.achBankName,
+          achRoutingNumber: state.achRoutingNumber,
+          achAccountNumber: state.achAccountNumber,
+          achBeneficiary: state.achBeneficiary
         }));
       }
 
@@ -1490,10 +1541,14 @@
         if (!w) return;
         if (w.BTC) state.btcAddress = w.BTC;
         if (w.LTC) state.ltcAddress = w.LTC;
-        if (w.bankName) state.bankName = w.bankName;
-        if (w.bankRoutingNumber) state.bankRoutingNumber = w.bankRoutingNumber;
-        if (w.bankAccountNumber) state.bankAccountNumber = w.bankAccountNumber;
-        if (w.bankBeneficiary) state.bankBeneficiary = w.bankBeneficiary;
+        if (w.wireBankName || w.bankName) state.wireBankName = w.wireBankName || w.bankName;
+        if (w.wireRoutingNumber || w.bankRoutingNumber) state.wireRoutingNumber = w.wireRoutingNumber || w.bankRoutingNumber;
+        if (w.wireAccountNumber || w.bankAccountNumber) state.wireAccountNumber = w.wireAccountNumber || w.bankAccountNumber;
+        if (w.wireBeneficiary || w.bankBeneficiary) state.wireBeneficiary = w.wireBeneficiary || w.bankBeneficiary;
+        if (w.achBankName) state.achBankName = w.achBankName;
+        if (w.achRoutingNumber) state.achRoutingNumber = w.achRoutingNumber;
+        if (w.achAccountNumber) state.achAccountNumber = w.achAccountNumber;
+        if (w.achBeneficiary) state.achBeneficiary = w.achBeneficiary;
       }
 
       function applyPersistedPayload(rawJson) {
@@ -1506,10 +1561,14 @@
           if (Array.isArray(data.customers)) state.customers = data.customers;
           if (data.btcAddress) state.btcAddress = data.btcAddress;
           if (data.ltcAddress) state.ltcAddress = data.ltcAddress;
-          if (data.bankName) state.bankName = data.bankName;
-          if (data.bankRoutingNumber) state.bankRoutingNumber = data.bankRoutingNumber;
-          if (data.bankAccountNumber) state.bankAccountNumber = data.bankAccountNumber;
-          if (data.bankBeneficiary) state.bankBeneficiary = data.bankBeneficiary;
+          if (data.wireBankName || data.bankName) state.wireBankName = data.wireBankName || data.bankName;
+          if (data.wireRoutingNumber || data.bankRoutingNumber) state.wireRoutingNumber = data.wireRoutingNumber || data.bankRoutingNumber;
+          if (data.wireAccountNumber || data.bankAccountNumber) state.wireAccountNumber = data.wireAccountNumber || data.bankAccountNumber;
+          if (data.wireBeneficiary || data.bankBeneficiary) state.wireBeneficiary = data.wireBeneficiary || data.bankBeneficiary;
+          if (data.achBankName) state.achBankName = data.achBankName;
+          if (data.achRoutingNumber) state.achRoutingNumber = data.achRoutingNumber;
+          if (data.achAccountNumber) state.achAccountNumber = data.achAccountNumber;
+          if (data.achBeneficiary) state.achBeneficiary = data.achBeneficiary;
           if (Array.isArray(data.transactions)) state.transactions = data.transactions;
 
           safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
@@ -1550,20 +1609,33 @@
             await walletsRef.set({
               BTC: DEFAULT_ADDRESSES.BTC,
               LTC: DEFAULT_ADDRESSES.LTC,
-              bankName: DEFAULT_ADDRESSES.BANK_NAME,
-              bankRoutingNumber: DEFAULT_ADDRESSES.BANK_ROUTING,
-              bankAccountNumber: DEFAULT_ADDRESSES.BANK_ACCOUNT,
-              bankBeneficiary: DEFAULT_ADDRESSES.BANK_BENEFICIARY,
+              wireBankName: DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+              wireRoutingNumber: DEFAULT_ADDRESSES.WIRE_ROUTING,
+              wireAccountNumber: DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+              wireBeneficiary: DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+              achBankName: DEFAULT_ADDRESSES.ACH_BANK_NAME,
+              achRoutingNumber: DEFAULT_ADDRESSES.ACH_ROUTING,
+              achAccountNumber: DEFAULT_ADDRESSES.ACH_ACCOUNT,
+              achBeneficiary: DEFAULT_ADDRESSES.ACH_BENEFICIARY,
               updatedAtMs: Date.now()
             });
           } else {
             const existingWallets = walletsSnap.data() || {};
-            if (!existingWallets.bankName || !existingWallets.bankRoutingNumber || !existingWallets.bankAccountNumber || !existingWallets.bankBeneficiary) {
+            if (
+              !existingWallets.wireBankName || !existingWallets.wireRoutingNumber ||
+              !existingWallets.wireAccountNumber || !existingWallets.wireBeneficiary ||
+              !existingWallets.achBankName || !existingWallets.achRoutingNumber ||
+              !existingWallets.achAccountNumber || !existingWallets.achBeneficiary
+            ) {
               await walletsRef.set({
-                bankName: existingWallets.bankName || DEFAULT_ADDRESSES.BANK_NAME,
-                bankRoutingNumber: existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.BANK_ROUTING,
-                bankAccountNumber: existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.BANK_ACCOUNT,
-                bankBeneficiary: existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.BANK_BENEFICIARY
+                wireBankName: existingWallets.wireBankName || existingWallets.bankName || DEFAULT_ADDRESSES.WIRE_BANK_NAME,
+                wireRoutingNumber: existingWallets.wireRoutingNumber || existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.WIRE_ROUTING,
+                wireAccountNumber: existingWallets.wireAccountNumber || existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.WIRE_ACCOUNT,
+                wireBeneficiary: existingWallets.wireBeneficiary || existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
+                achBankName: existingWallets.achBankName || DEFAULT_ADDRESSES.ACH_BANK_NAME,
+                achRoutingNumber: existingWallets.achRoutingNumber || DEFAULT_ADDRESSES.ACH_ROUTING,
+                achAccountNumber: existingWallets.achAccountNumber || DEFAULT_ADDRESSES.ACH_ACCOUNT,
+                achBeneficiary: existingWallets.achBeneficiary || DEFAULT_ADDRESSES.ACH_BENEFICIARY
               }, { merge: true });
             }
           }
@@ -1848,18 +1920,34 @@
           }
         ];
 
-        const bankFields = [
-          { key: 'bank_name', label: 'Bank Name', value: state.bankName, mono: false, toast: 'Bank name copied.' },
-          { key: 'bank_routing', label: 'Routing Number', value: state.bankRoutingNumber, mono: true, toast: 'Routing number copied.' },
-          { key: 'bank_account', label: 'Account Number', value: state.bankAccountNumber, mono: true, toast: 'Account number copied.' },
-          { key: 'bank_beneficiary', label: 'Beneficiary', value: state.bankBeneficiary, mono: false, toast: 'Beneficiary name copied.' }
+        const wireFields = [
+          { key: 'wire_bank_name', label: 'Bank Name', value: state.wireBankName, mono: false, toast: 'Wire bank name copied.' },
+          { key: 'wire_routing', label: 'Wire Routing Number', value: state.wireRoutingNumber, mono: true, toast: 'Wire routing number copied.' },
+          { key: 'wire_account', label: 'Account Number', value: state.wireAccountNumber, mono: true, toast: 'Wire account number copied.' },
+          { key: 'wire_beneficiary', label: 'Beneficiary', value: state.wireBeneficiary, mono: false, toast: 'Wire beneficiary copied.' }
         ];
 
-        const fullBankDetailsText = [
-          `Bank Name: ${state.bankName}`,
-          `Routing Number: ${state.bankRoutingNumber}`,
-          `Account Number: ${state.bankAccountNumber}`,
-          `Beneficiary: ${state.bankBeneficiary}`
+        const achFields = [
+          { key: 'ach_bank_name', label: 'Bank Name', value: state.achBankName, mono: false, toast: 'ACH bank name copied.' },
+          { key: 'ach_routing', label: 'ACH Routing Number', value: state.achRoutingNumber, mono: true, toast: 'ACH routing number copied.' },
+          { key: 'ach_account', label: 'Account Number', value: state.achAccountNumber, mono: true, toast: 'ACH account number copied.' },
+          { key: 'ach_beneficiary', label: 'Beneficiary', value: state.achBeneficiary, mono: false, toast: 'ACH beneficiary copied.' }
+        ];
+
+        const fullWireDetailsText = [
+          'Domestic Wire Transfer',
+          `Bank Name: ${state.wireBankName}`,
+          `Wire Routing Number: ${state.wireRoutingNumber}`,
+          `Account Number: ${state.wireAccountNumber}`,
+          `Beneficiary: ${state.wireBeneficiary}`
+        ].join('\n');
+
+        const fullAchDetailsText = [
+          'ACH Transfer',
+          `Bank Name: ${state.achBankName}`,
+          `ACH Routing Number: ${state.achRoutingNumber}`,
+          `Account Number: ${state.achAccountNumber}`,
+          `Beneficiary: ${state.achBeneficiary}`
         ].join('\n');
 
         const cryptoHtml = cryptoWallets.map((w) => `
@@ -1887,11 +1975,11 @@
           </article>
         `).join('');
 
-        const bankCardHtml = `
+        const renderBankMethodCard = (opts) => `
           <article class="wallet-card">
             <div class="wallet-top">
               <div class="wallet-identity">
-                <div class="coin-icon coin-bank" aria-hidden="true">
+                <div class="coin-icon ${opts.iconClass}" aria-hidden="true">
                   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 21h18"></path>
                     <path d="M3 10h18"></path>
@@ -1904,8 +1992,8 @@
                   </svg>
                 </div>
                 <div class="wallet-identity-text">
-                  <div class="wallet-name">Domestic Wire Transfer or ACH Transfer</div>
-                  <div class="wallet-network">U.S. Banking Rails &bull; USD Settlement</div>
+                  <div class="wallet-name">${escapeHtml(opts.title)}</div>
+                  <div class="wallet-network">${escapeHtml(opts.subtitle)}</div>
                 </div>
               </div>
               <span class="pill-badge pill-emerald">
@@ -1914,7 +2002,7 @@
               </span>
             </div>
             <div class="bank-details-box">
-              ${bankFields.map((f) => `
+              ${opts.fields.map((f) => `
                 <div class="bank-detail-row">
                   <div class="bank-detail-info">
                     <span class="bank-detail-label">${escapeHtml(f.label)}</span>
@@ -1926,22 +2014,45 @@
                 </div>
               `).join('')}
             </div>
-            <button type="button" class="btn-copy" data-copy-key="bank_all" data-default-label="Copy Bank Details">
-              ${getDefaultCopyHtml('Copy Bank Details')}
+            <button type="button" class="btn-copy" data-copy-key="${opts.copyAllKey}" data-default-label="${escapeHtml(opts.copyAllLabel)}">
+              ${getDefaultCopyHtml(opts.copyAllLabel)}
             </button>
           </article>
         `;
 
-        container.innerHTML = cryptoHtml + bankCardHtml;
+        const wireCardHtml = renderBankMethodCard({
+          title: 'Domestic Wire Transfer',
+          subtitle: 'Fedwire Same-Day Settlement • USD',
+          iconClass: 'coin-wire',
+          fields: wireFields,
+          copyAllKey: 'wire_all',
+          copyAllLabel: 'Copy Wire Details'
+        });
+
+        const achCardHtml = renderBankMethodCard({
+          title: 'ACH Transfer',
+          subtitle: 'ACH Electronic Clearing • USD',
+          iconClass: 'coin-ach',
+          fields: achFields,
+          copyAllKey: 'ach_all',
+          copyAllLabel: 'Copy ACH Details'
+        });
+
+        container.innerHTML = cryptoHtml + wireCardHtml + achCardHtml;
 
         const copyLookup = {
           btc: { text: state.btcAddress, msg: 'BTC wallet address copied.' },
           ltc: { text: state.ltcAddress, msg: 'LTC wallet address copied.' },
-          bank_name: { text: state.bankName, msg: 'Bank name copied.' },
-          bank_routing: { text: state.bankRoutingNumber, msg: 'Routing number copied.' },
-          bank_account: { text: state.bankAccountNumber, msg: 'Account number copied.' },
-          bank_beneficiary: { text: state.bankBeneficiary, msg: 'Beneficiary copied.' },
-          bank_all: { text: fullBankDetailsText, msg: 'Bank transfer details copied.' }
+          wire_bank_name: { text: state.wireBankName, msg: 'Wire bank name copied.' },
+          wire_routing: { text: state.wireRoutingNumber, msg: 'Wire routing number copied.' },
+          wire_account: { text: state.wireAccountNumber, msg: 'Wire account number copied.' },
+          wire_beneficiary: { text: state.wireBeneficiary, msg: 'Wire beneficiary copied.' },
+          wire_all: { text: fullWireDetailsText, msg: 'Domestic Wire Transfer details copied.' },
+          ach_bank_name: { text: state.achBankName, msg: 'ACH bank name copied.' },
+          ach_routing: { text: state.achRoutingNumber, msg: 'ACH routing number copied.' },
+          ach_account: { text: state.achAccountNumber, msg: 'ACH account number copied.' },
+          ach_beneficiary: { text: state.achBeneficiary, msg: 'ACH beneficiary copied.' },
+          ach_all: { text: fullAchDetailsText, msg: 'ACH Transfer details copied.' }
         };
 
         container.querySelectorAll('[data-copy-key]').forEach((btn) => {
