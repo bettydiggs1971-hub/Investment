@@ -2561,15 +2561,6 @@
       });
 
       openTermsBtn.addEventListener('click', openTermsModal);
-      const adminPortalFooterLink = document.getElementById('adminPortalFooterLink');
-      if (adminPortalFooterLink) {
-        adminPortalFooterLink.addEventListener('click', (e) => {
-          if (hasNativeBridge()) {
-            e.preventDefault();
-            window.AndroidPersistenceBridge.navigateTo('admin.html');
-          }
-        });
-      }
       termsModalCloseBtn.addEventListener('click', closeTermsModal);
       termsModalAckBtn.addEventListener('click', closeTermsModal);
       termsModal.addEventListener('click', (e) => {
