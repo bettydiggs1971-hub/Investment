@@ -113,6 +113,15 @@
       font-size: 0.82rem; color: var(--text-secondary); padding: 10px;
       border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
     }
+    .config-notice {
+      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a; border-radius: var(--radius-sm); padding: 10px 12px;
+      font-size: 0.8rem; line-height: 1.45; margin-bottom: 16px;
+    }
+    .btn-admin-login:disabled { opacity: 0.65; cursor: not-allowed; }
+    .login-helper {
+      margin-top: 14px; font-size: 0.76rem; color: var(--text-muted); text-align: center; line-height: 1.45;
+    }
 
     /* ================= ADMIN SHELL ================= */
     .app-shell { display: flex; min-height: 100vh; width: 100%; max-width: 100%; overflow-x: clip; }
@@ -361,8 +370,8 @@
 </head>
 <body>
 
-  <!-- ================= ADMIN LOGIN SCREEN (HIDDEN REDIRECT FALLBACK) ================= -->
-  <section id="adminLoginView" class="login-shell hidden">
+  <!-- ================= ADMIN LOGIN SCREEN (FIREBASE AUTH) ================= -->
+  <section id="adminLoginView" class="login-shell">
     <div class="login-card">
       <div class="brand-lockup">
         <div class="admin-badge" aria-hidden="true">
@@ -373,25 +382,44 @@
         </div>
         <div>
           <div class="brand-title">Meridian Capital</div>
-          <div class="brand-subtitle">Session Redirect</div>
+          <div class="brand-subtitle">Admin Operations Sign-In</div>
         </div>
       </div>
 
-      <h1 class="login-heading">Sign in required</h1>
-      <p class="login-caption">Please sign in through the main portal login page.</p>
+      <h1 class="login-heading">Administrator Sign In</h1>
+      <p class="login-caption">Sign in with your Firebase Authentication admin email and password.</p>
+
+      <div id="adminConfigNotice" class="config-notice hidden" role="status">
+        Firebase is not configured yet. Add your Firebase Web App credentials in <code>FIREBASE_CONFIG</code> inside <code>admin.html</code> and enable <strong>Email/Password</strong> sign-in in Firebase Console.
+      </div>
 
       <div id="adminErrorBox" class="error-banner hidden" role="alert">
         <span id="adminErrorText">Invalid credentials.</span>
       </div>
 
-      <form id="adminLoginForm" class="hidden" novalidate>
-        <input id="adminUsername" type="text" />
-        <input id="adminPassword" type="password" />
-        <button type="button" id="toggleAdminPwdBtn">Show</button>
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="adminEmail">Admin Email</label>
+          <input id="adminEmail" class="form-input" type="email" placeholder="admin@yourdomain.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adminPassword">Password</label>
+          <div class="input-wrap">
+            <input id="adminPassword" class="form-input" type="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right: 68px;" required />
+            <button type="button" id="toggleAdminPwdBtn" class="password-toggle">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" id="adminLoginSubmitBtn" class="btn-admin-login">
+          <span>Sign In</span>
+        </button>
       </form>
 
+      <p class="login-helper">Admin accounts are managed in Firebase Console &rarr; Authentication &rarr; Users.</p>
+
       <a href="index.html" id="backToCustomerLogin" class="back-link">
-        <span>&larr; Go to Sign In</span>
+        <span>&larr; Back to Customer Portal</span>
       </a>
     </div>
   </section>
@@ -412,7 +440,7 @@
             </div>
             <div>
               <div class="brand-title" style="font-size: 1.05rem;">Admin Panel</div>
-              <div class="brand-subtitle" style="font-size: 0.7rem;">Operator: admin</div>
+              <div class="brand-subtitle" id="sidebarOperatorEmail" style="font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px;">Firebase Auth</div>
             </div>
           </div>
           <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close Menu">&times;</button>
@@ -468,8 +496,8 @@
         <div class="operator-chip">
           <div class="operator-avatar" aria-hidden="true">A</div>
           <div class="operator-meta">
-            <span class="operator-name">Administrator</span>
-            <span class="operator-role">Operations Access</span>
+            <span class="operator-name" id="headerOperatorName">Administrator</span>
+            <span class="operator-role">Firebase Verified</span>
           </div>
         </div>
       </header>
@@ -906,10 +934,9 @@
         TRANSACTIONS: 'brokerage_transactions'
       };
 
-      const ADMIN_CREDENTIALS = {
-        username: 'admin',
-        password: 'Chxphard$1'
-      };
+      // Optional client-side admin email allowlist (lowercase).
+      // Enforce real access control in Firestore Security Rules (e.g. request.auth.token.admin == true or matching admin UID/email).
+      const ADMIN_EMAILS = [];
 
       const DEFAULT_ADDRESSES = {
         BTC: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
@@ -925,7 +952,6 @@
       };
 
       const STORAGE_KEYS = {
-        ADMIN_SESSION: 'meridian_admin_session_v3',
         CUSTOMERS: 'meridian_customers_v3',
         WALLETS: 'meridian_wallets_v3',
         TRANSACTIONS: 'meridian_transactions_v3',
@@ -942,11 +968,15 @@
         !FIREBASE_CONFIG.projectId.startsWith('YOUR_')
       );
 
+      let firebaseApp = null;
+      let firebaseAuth = null;
       let firebaseDb = null;
       let firebaseInitPromise = null;
+      let firestoreUnsubscribers = [];
 
       const state = {
         isAdminAuthenticated: false,
+        adminUser: null,
         customers: [],
         btcAddress: DEFAULT_ADDRESSES.BTC,
         ltcAddress: DEFAULT_ADDRESSES.LTC,
@@ -964,11 +994,15 @@
       const adminLoginView = document.getElementById('adminLoginView');
       const adminDashboardView = document.getElementById('adminDashboardView');
       const adminLoginForm = document.getElementById('adminLoginForm');
-      const adminUsername = document.getElementById('adminUsername');
+      const adminEmail = document.getElementById('adminEmail');
       const adminPassword = document.getElementById('adminPassword');
+      const adminLoginSubmitBtn = document.getElementById('adminLoginSubmitBtn');
+      const adminConfigNotice = document.getElementById('adminConfigNotice');
       const toggleAdminPwdBtn = document.getElementById('toggleAdminPwdBtn');
       const adminErrorBox = document.getElementById('adminErrorBox');
       const adminErrorText = document.getElementById('adminErrorText');
+      const sidebarOperatorEmail = document.getElementById('sidebarOperatorEmail');
+      const headerOperatorName = document.getElementById('headerOperatorName');
       const backToCustomerLogin = document.getElementById('backToCustomerLogin');
       const navToCustomerDashboard = document.getElementById('navToCustomerDashboard');
       const adminLogoutBtn = document.getElementById('adminLogoutBtn');
@@ -1177,8 +1211,7 @@
 
       function loadState() {
         try {
-          state.isAdminAuthenticated = safeGetStorage(STORAGE_KEYS.ADMIN_SESSION) === 'true';
-          if (!hasNativeBridge()) {
+          if (!hasNativeBridge() && !isFirebaseConfigured()) {
             seedBrowserDemoIfEmpty();
             const customers = JSON.parse(safeGetStorage(STORAGE_KEYS.CUSTOMERS) || '[]');
             if (Array.isArray(customers)) state.customers = customers;
@@ -1349,16 +1382,125 @@
         }
       }
 
-      async function initFirebaseRealtime() {
-        if (hasNativeBridge() || !isFirebaseConfigured()) return false;
-        try {
-          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
-          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
-          const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-          firebaseDb = (FIREBASE_DATABASE_ID && FIREBASE_DATABASE_ID !== '(default)')
-            ? fbApp.firestore(FIREBASE_DATABASE_ID)
-            : fbApp.firestore();
+      function showAdminError(msg) {
+        adminErrorText.textContent = msg;
+        adminErrorBox.classList.remove('hidden');
+      }
 
+      function hideAdminError() {
+        adminErrorBox.classList.add('hidden');
+      }
+
+      function mapAuthError(err) {
+        const code = err && err.code ? String(err.code) : '';
+        switch (code) {
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+          case 'auth/user-not-found':
+            return 'Invalid admin email or password.';
+          case 'auth/invalid-email':
+            return 'Please enter a valid email address.';
+          case 'auth/user-disabled':
+            return 'This admin account has been disabled in Firebase.';
+          case 'auth/too-many-requests':
+            return 'Too many failed attempts. Please wait a few minutes and try again.';
+          case 'auth/operation-not-allowed':
+            return 'Email/Password sign-in is not enabled in Firebase Authentication.';
+          case 'auth/network-request-failed':
+            return 'Network error. Please check your connection and try again.';
+          default:
+            return 'Unable to sign in. Verify your Firebase configuration and credentials.';
+        }
+      }
+
+      function detachFirestoreListeners() {
+        firestoreUnsubscribers.forEach((unsub) => {
+          try { if (typeof unsub === 'function') unsub(); } catch (_) {}
+        });
+        firestoreUnsubscribers = [];
+      }
+
+      async function isUserAuthorizedAdmin(user) {
+        if (!user) return false;
+        const normalizedAllowlist = ADMIN_EMAILS
+          .map((e) => String(e || '').trim().toLowerCase())
+          .filter((e) => e && !e.startsWith('your_'));
+        let isClaimAdmin = false;
+        try {
+          const tokenResult = await user.getIdTokenResult();
+          isClaimAdmin = Boolean(tokenResult && tokenResult.claims && tokenResult.claims.admin === true);
+        } catch (_) {}
+        if (isClaimAdmin) return true;
+        if (normalizedAllowlist.length > 0) {
+          return normalizedAllowlist.includes(String(user.email || '').trim().toLowerCase());
+        }
+        return true;
+      }
+
+      async function ensureFirebaseInitialized() {
+        if (!isFirebaseConfigured()) return false;
+        if (firebaseAuth && firebaseDb) return true;
+        if (firebaseInitPromise) return firebaseInitPromise;
+
+        firebaseInitPromise = (async () => {
+          try {
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
+            firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+            firebaseAuth = firebaseApp.auth();
+            try {
+              await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+            } catch (_) {}
+            firebaseDb = (FIREBASE_DATABASE_ID && FIREBASE_DATABASE_ID !== '(default)')
+              ? firebaseApp.firestore(FIREBASE_DATABASE_ID)
+              : firebaseApp.firestore();
+
+            firebaseAuth.onAuthStateChanged(async (user) => {
+              if (!user) {
+                detachFirestoreListeners();
+                state.isAdminAuthenticated = false;
+                state.adminUser = null;
+                state.customers = [];
+                state.transactions = [];
+                renderApp();
+                return;
+              }
+
+              const allowed = await isUserAuthorizedAdmin(user);
+              if (!allowed) {
+                detachFirestoreListeners();
+                state.isAdminAuthenticated = false;
+                state.adminUser = null;
+                await firebaseAuth.signOut();
+                showAdminError('This Firebase account is not authorized for admin access.');
+                renderApp();
+                return;
+              }
+
+              hideAdminError();
+              state.isAdminAuthenticated = true;
+              state.adminUser = user;
+              renderApp();
+              await attachFirestoreAdminSync();
+            });
+
+            return true;
+          } catch (err) {
+            firebaseInitPromise = null;
+            console.error('Firebase initialization failed:', err);
+            showAdminError('Failed to initialize Firebase. Check your FIREBASE_CONFIG settings.');
+            return false;
+          }
+        })();
+
+        return firebaseInitPromise;
+      }
+
+      async function attachFirestoreAdminSync() {
+        if (!firebaseDb || !state.isAdminAuthenticated) return;
+        detachFirestoreListeners();
+        try {
           await seedFirestoreDemoIfNeeded(firebaseDb);
 
           const [custSnap, walletSnap, txSnap] = await Promise.all([
@@ -1380,34 +1522,38 @@
           saveLocalMirror();
           renderApp();
 
-          firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).onSnapshot((snap) => {
-            state.customers = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-            saveLocalMirror();
-            renderApp();
-          }, (err) => console.error('Customers snapshot error:', err));
-
-          firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').onSnapshot((docSnap) => {
-            if (docSnap.exists) {
-              applyWalletDocData(docSnap.data());
+          firestoreUnsubscribers.push(
+            firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).onSnapshot((snap) => {
+              state.customers = snap.docs
+                .map((d) => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
               saveLocalMirror();
               renderApp();
-            }
-          }, (err) => console.error('Wallets snapshot error:', err));
+            }, (err) => console.error('Customers snapshot error:', err))
+          );
 
-          firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).onSnapshot((snap) => {
-            state.transactions = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-            saveLocalMirror();
-            renderApp();
-          }, (err) => console.error('Transactions snapshot error:', err));
+          firestoreUnsubscribers.push(
+            firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').onSnapshot((docSnap) => {
+              if (docSnap.exists) {
+                applyWalletDocData(docSnap.data());
+                saveLocalMirror();
+                renderApp();
+              }
+            }, (err) => console.error('Wallets snapshot error:', err))
+          );
 
-          return true;
+          firestoreUnsubscribers.push(
+            firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).onSnapshot((snap) => {
+              state.transactions = snap.docs
+                .map((d) => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+              saveLocalMirror();
+              renderApp();
+            }, (err) => console.error('Transactions snapshot error:', err))
+          );
         } catch (err) {
-          console.error('Firebase initialization failed, falling back to localStorage:', err);
-          return false;
+          console.error('Firestore admin sync error:', err);
+          showAdminError('Signed in, but Firestore denied access. Check your Firestore Security Rules.');
         }
       }
 
@@ -1834,12 +1980,20 @@
         adminDateDisplay.textContent = new Date().toLocaleDateString('en-US', {
           weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
         });
+        const configured = isFirebaseConfigured();
+        if (adminConfigNotice) {
+          adminConfigNotice.classList.toggle('hidden', configured);
+        }
         if (!state.isAdminAuthenticated) {
-          navigateToUnifiedLogin();
+          adminLoginView.classList.remove('hidden');
+          adminDashboardView.classList.add('hidden');
           return;
         }
         adminLoginView.classList.add('hidden');
         adminDashboardView.classList.remove('hidden');
+        const operatorEmail = (state.adminUser && state.adminUser.email) ? state.adminUser.email : 'Administrator';
+        if (sidebarOperatorEmail) sidebarOperatorEmail.textContent = operatorEmail;
+        if (headerOperatorName) headerOperatorName.textContent = operatorEmail;
         if (document.activeElement !== btcAddressInput) btcAddressInput.value = state.btcAddress;
         if (document.activeElement !== ltcAddressInput) ltcAddressInput.value = state.ltcAddress;
         if (document.activeElement !== wireBankNameInput) wireBankNameInput.value = state.wireBankName;
@@ -1853,17 +2007,60 @@
         renderAdminData();
       }
 
-      function handleAdminLogin(e) {
+      async function handleAdminLogin(e) {
         e.preventDefault();
-        navigateToUnifiedLogin();
+        hideAdminError();
+        const email = adminEmail.value.trim();
+        const password = adminPassword.value;
+
+        if (!email || !password) {
+          showAdminError('Please enter both your admin email and password.');
+          return;
+        }
+
+        if (!isFirebaseConfigured()) {
+          showAdminError('Firebase is not configured. Update FIREBASE_CONFIG in admin.html first.');
+          return;
+        }
+
+        adminLoginSubmitBtn.disabled = true;
+        const originalText = adminLoginSubmitBtn.innerHTML;
+        adminLoginSubmitBtn.innerHTML = '<span>Signing In...</span>';
+
+        try {
+          const ready = await ensureFirebaseInitialized();
+          if (!ready || !firebaseAuth) {
+            showAdminError('Unable to connect to Firebase Authentication.');
+            return;
+          }
+          await firebaseAuth.signInWithEmailAndPassword(email, password);
+          adminPassword.value = '';
+        } catch (err) {
+          console.error('Admin Firebase sign-in error:', err);
+          showAdminError(mapAuthError(err));
+        } finally {
+          adminLoginSubmitBtn.disabled = false;
+          adminLoginSubmitBtn.innerHTML = originalText;
+        }
       }
 
-      function handleAdminLogout() {
+      async function handleAdminLogout() {
+        detachFirestoreListeners();
         state.isAdminAuthenticated = false;
-        safeRemoveStorage(STORAGE_KEYS.ADMIN_SESSION);
+        state.adminUser = null;
+        state.customers = [];
+        state.transactions = [];
         sidebar.classList.remove('open');
         sidebarBackdrop.classList.remove('open');
-        navigateToUnifiedLogin();
+        try {
+          if (firebaseAuth) {
+            await firebaseAuth.signOut();
+          }
+        } catch (err) {
+          console.error('Admin sign-out error:', err);
+        }
+        renderApp();
+        showToast('Signed out of admin panel.');
       }
 
       async function handleCreateCustomer(e) {
@@ -2395,13 +2592,11 @@
       sidebarBackdrop.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarBackdrop.classList.remove('open'); });
 
       loadState();
+      renderApp();
       if (hasNativeBridge()) {
         applyPersistedPayload(window.AndroidPersistenceBridge.getStateJson());
-      } else {
-        renderApp();
-        if (state.isAdminAuthenticated && isFirebaseConfigured()) {
-          firebaseInitPromise = initFirebaseRealtime();
-        }
+      } else if (isFirebaseConfigured()) {
+        ensureFirebaseInitialized();
       }
     })();
   </script>
