@@ -748,6 +748,52 @@
       }
       .balance-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     }
+
+    .onboarding-verification-wrap {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .onboarding-verification-link {
+      display: inline-block;
+      padding: 12px 24px;
+      background-color: #172238;
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+    .onboarding-verification-link:hover,
+    .onboarding-verification-link:focus-visible {
+      background-color: #1f2d45;
+      border-color: #f59e0b;
+    }
+
+    .create-account-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+    .create-account-link {
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 24px;
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .create-account-link:hover,
+    .create-account-link:focus-visible {
+      background-color: var(--bg-surface-elevated);
+      border-color: var(--accent-primary);
+    }
   </style>
 </head>
 <body>
@@ -801,6 +847,20 @@
             <span>Sign In</span>
           </button>
         </form>
+
+        <!-- Create Account Link -->
+        <div class="create-account-wrap">
+          <a href="onboarding.html" class="create-account-link">
+            Create Account
+          </a>
+        </div>
+
+        <!-- Onboarding Verification Link -->
+        <div class="onboarding-verification-wrap">
+          <a href="kyc.html" class="onboarding-verification-link">
+            🔒 Complete Onboarding Verification
+          </a>
+        </div>
       </div>
 
       <footer class="login-footer">
