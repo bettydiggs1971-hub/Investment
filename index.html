@@ -1652,98 +1652,39 @@
         applyPersistedPayload(jsonString);
       };
 
+      const scriptLoadPromises = Object.create(null);
+
       function loadScriptOnce(src) {
-        return new Promise((resolve, reject) => {
-          if (document.querySelector(`script[src="${src}"]`)) {
+        if (scriptLoadPromises[src]) {
+          return scriptLoadPromises[src];
+        }
+        scriptLoadPromises[src] = new Promise((resolve, reject) => {
+          const existing = document.querySelector(`script[src="${src}"]`);
+          if (existing && existing.getAttribute('data-loaded') === 'true') {
             resolve();
             return;
           }
-          const script = document.createElement('script');
-          script.src = src;
-          script.async = true;
-          script.onload = () => resolve();
-          script.onerror = () => reject(new Error(`Failed to load ${src}`));
-          document.head.appendChild(script);
+          const script = existing || document.createElement('script');
+          if (!existing) {
+            script.src = src;
+            script.async = true;
+          }
+          const onLoad = () => {
+            script.setAttribute('data-loaded', 'true');
+            resolve();
+          };
+          const onError = () => {
+            delete scriptLoadPromises[src];
+            if (script.parentNode) script.parentNode.removeChild(script);
+            reject(new Error(`Failed to load ${src}`));
+          };
+          script.addEventListener('load', onLoad, { once: true });
+          script.addEventListener('error', onError, { once: true });
+          if (!existing) {
+            document.head.appendChild(script);
+          }
         });
-      }
-
-      async function seedFirestoreDemoIfNeeded(db) {
-        try {
-          const seedRef = db.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('seed_meta');
-          const seedSnap = await seedRef.get();
-          const walletsRef = db.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets');
-          const walletsSnap = await walletsRef.get();
-          if (!walletsSnap.exists) {
-            await walletsRef.set({
-              BTC: DEFAULT_ADDRESSES.BTC,
-              LTC: DEFAULT_ADDRESSES.LTC,
-              wireBankName: DEFAULT_ADDRESSES.WIRE_BANK_NAME,
-              wireRoutingNumber: DEFAULT_ADDRESSES.WIRE_ROUTING,
-              wireAccountNumber: DEFAULT_ADDRESSES.WIRE_ACCOUNT,
-              wireBeneficiary: DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
-              achBankName: DEFAULT_ADDRESSES.ACH_BANK_NAME,
-              achRoutingNumber: DEFAULT_ADDRESSES.ACH_ROUTING,
-              achAccountNumber: DEFAULT_ADDRESSES.ACH_ACCOUNT,
-              achBeneficiary: DEFAULT_ADDRESSES.ACH_BENEFICIARY,
-              updatedAtMs: Date.now()
-            });
-          } else {
-            const existingWallets = walletsSnap.data() || {};
-            if (
-              !existingWallets.wireBankName || !existingWallets.wireRoutingNumber ||
-              !existingWallets.wireAccountNumber || !existingWallets.wireBeneficiary ||
-              !existingWallets.achBankName || !existingWallets.achRoutingNumber ||
-              !existingWallets.achAccountNumber || !existingWallets.achBeneficiary
-            ) {
-              await walletsRef.set({
-                wireBankName: existingWallets.wireBankName || existingWallets.bankName || DEFAULT_ADDRESSES.WIRE_BANK_NAME,
-                wireRoutingNumber: existingWallets.wireRoutingNumber || existingWallets.bankRoutingNumber || DEFAULT_ADDRESSES.WIRE_ROUTING,
-                wireAccountNumber: existingWallets.wireAccountNumber || existingWallets.bankAccountNumber || DEFAULT_ADDRESSES.WIRE_ACCOUNT,
-                wireBeneficiary: existingWallets.wireBeneficiary || existingWallets.bankBeneficiary || DEFAULT_ADDRESSES.WIRE_BENEFICIARY,
-                achBankName: existingWallets.achBankName || DEFAULT_ADDRESSES.ACH_BANK_NAME,
-                achRoutingNumber: existingWallets.achRoutingNumber || DEFAULT_ADDRESSES.ACH_ROUTING,
-                achAccountNumber: existingWallets.achAccountNumber || DEFAULT_ADDRESSES.ACH_ACCOUNT,
-                achBeneficiary: existingWallets.achBeneficiary || DEFAULT_ADDRESSES.ACH_BENEFICIARY
-              }, { merge: true });
-            }
-          }
-          if (!seedSnap.exists) {
-            const custSnap = await db.collection(FIREBASE_COLLECTIONS.CUSTOMERS).limit(1).get();
-            if (custSnap.empty) {
-              const batch = db.batch();
-              batch.set(db.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc('cust-demo-001'), {
-                id: 'cust-demo-001',
-                fullName: 'Jordan Vance',
-                email: 'demo@meridiancapital.com',
-                password: 'DemoUser#2026',
-                balance: 14850.00,
-                maturityAmount: 0,
-                maturityDate: '',
-                accountType: 'ADV BROKERAGE',
-                accountNumber: '849201944082',
-                memberSince: '2026-11-12',
-                createdAtMs: Date.now()
-              });
-              batch.set(db.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).doc('tx-demo-001'), {
-                id: 'tx-demo-001',
-                customerId: 'cust-demo-001',
-                customerEmail: 'demo@meridiancapital.com',
-                date: 'Dec 08, 2026, 09:30 AM',
-                type: 'Deposit',
-                asset: 'BTC',
-                amount: 14850.00,
-                status: 'Completed',
-                createdAtMs: Date.now()
-              });
-              batch.set(seedRef, { seeded: true, createdAtMs: Date.now() });
-              await batch.commit();
-            } else {
-              await seedRef.set({ seeded: true, createdAtMs: Date.now() });
-            }
-          }
-        } catch (err) {
-          console.error('Firebase seed error:', err);
-        }
+        return scriptLoadPromises[src];
       }
 
       function withTimeout(promise, ms, label) {
@@ -1758,26 +1699,6 @@
             (err) => { clearTimeout(timer); reject(err); }
           );
         });
-      }
-
-      function formatFirebaseLoginError(err) {
-        const code = (err && err.code) || '';
-        const msg = (err && err.message) || '';
-        if (code === 'permission-denied') {
-          return 'Database access denied by Firestore rules. Please update your Firestore Security Rules or sign-in configuration.';
-        }
-        if (code === 'unavailable' || code === 'timeout') {
-          return 'Unable to reach Firebase right now. Please check your internet connection, Firebase projectId, and that Firestore is enabled.';
-        }
-        if (code === 'not-found') {
-          return 'Firestore database not found. Make sure Cloud Firestore is created in your Firebase Console.';
-        }
-        if (/Failed to load/i.test(msg)) {
-          return 'Could not load Firebase SDK scripts from gstatic.com. Check your network or ad blocker and try again.';
-        }
-        return msg
-          ? `Firebase error: ${msg}`
-          : 'Could not connect to Firebase. Verify your FIREBASE_CONFIG values and browser console.';
       }
 
       function detachFirestoreListeners() {
@@ -1833,7 +1754,9 @@
             return 'Signed in, but Firestore rules denied access to your account data. Check your Firestore Security Rules.';
           case 'unavailable':
           case 'timeout':
-            return 'Unable to reach Firebase right now. Please check your internet connection and try again.';
+            return msg
+              ? `Unable to reach Firebase (${msg}) Check your internet connection, ad blocker, or firewall and try again.`
+              : 'Unable to reach Firebase right now. Please check your internet connection and try again.';
           case 'not-found':
             return 'Firestore database not found. Make sure Cloud Firestore is created in your Firebase Console.';
           default:
@@ -2007,23 +1930,25 @@
         try {
           await withTimeout(
             loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js'),
-            10000,
+            20000,
             'Loading Firebase App SDK'
           );
           await withTimeout(
-            loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'),
-            10000,
-            'Loading Firebase Auth SDK'
-          );
-          await withTimeout(
-            loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'),
-            10000,
-            'Loading Firebase Firestore SDK'
+            Promise.all([
+              loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'),
+              loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js')
+            ]),
+            20000,
+            'Loading Firebase Auth/Firestore SDKs'
           );
           firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
           firebaseAuth = firebaseApp.auth();
           try {
-            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+            await withTimeout(
+              firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION),
+              3000,
+              'Setting session persistence'
+            );
           } catch (_) {}
           if (FIREBASE_DATABASE_ID && FIREBASE_DATABASE_ID !== '(default)') {
             console.warn(
@@ -2114,7 +2039,7 @@
               firebaseInitPromise = initFirebaseRealtime();
             }
             if (firebaseInitPromise) {
-              await withTimeout(firebaseInitPromise, 12000, 'Initializing Firebase');
+              await withTimeout(firebaseInitPromise, 25000, 'Initializing Firebase');
             }
             if (!firebaseAuth || !firebaseDb) {
               showLoginError(formatFirebaseLoginError(lastFirebaseError));
@@ -2122,7 +2047,7 @@
             }
             const cred = await withTimeout(
               firebaseAuth.signInWithEmailAndPassword(identifier, password),
-              12000,
+              20000,
               'Signing in'
             );
             loginPassword.value = '';
