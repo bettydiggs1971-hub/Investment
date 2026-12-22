@@ -1338,9 +1338,12 @@
         !FIREBASE_CONFIG.projectId.startsWith('YOUR_')
       );
 
+      let firebaseApp = null;
+      let firebaseAuth = null;
       let firebaseDb = null;
       let firebaseInitPromise = null;
       let lastFirebaseError = null;
+      let firestoreUnsubscribers = [];
 
       const state = {
         loggedInCustomerId: null,
@@ -1567,11 +1570,11 @@
 
       function loadLocalFallback() {
         try {
-          state.loggedInCustomerId = safeGetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID) || null;
           const theme = safeGetStorage(STORAGE_KEYS.THEME);
           if (theme === 'light' || theme === 'dark') state.theme = theme;
 
-          if (!hasNativeBridge()) {
+          if (!hasNativeBridge() && !isFirebaseConfigured()) {
+            state.loggedInCustomerId = safeGetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID) || null;
             seedBrowserDemoIfEmpty();
             const customers = JSON.parse(safeGetStorage(STORAGE_KEYS.CUSTOMERS) || '[]');
             if (Array.isArray(customers)) state.customers = customers;
@@ -1777,8 +1780,229 @@
           : 'Could not connect to Firebase. Verify your FIREBASE_CONFIG values and browser console.';
       }
 
+      function detachFirestoreListeners() {
+        firestoreUnsubscribers.forEach((unsub) => {
+          try { if (typeof unsub === 'function') unsub(); } catch (_) {}
+        });
+        firestoreUnsubscribers = [];
+      }
+
+      function stripSensitiveCustomerFields(data, fallbackId) {
+        if (!data) return null;
+        const { password, ...safeData } = data;
+        return { id: fallbackId || data.id, ...safeData };
+      }
+
+      function buildFallbackCustomerProfile(user) {
+        const email = String((user && user.email) || '').trim();
+        const defaultName = (user && user.displayName) || (email ? email.split('@')[0] : 'Client');
+        return {
+          id: user.uid,
+          fullName: defaultName,
+          email: email,
+          balance: 0,
+          maturityAmount: 0,
+          maturityDate: '',
+          accountType: 'ADV BROKERAGE',
+          accountNumber: String(user.uid || '').slice(-8).toUpperCase().padStart(8, '0'),
+          memberSince: new Date().toISOString().slice(0, 10)
+        };
+      }
+
+      function formatFirebaseLoginError(err) {
+        const code = (err && err.code) || '';
+        const msg = (err && err.message) || '';
+        switch (code) {
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+          case 'auth/user-not-found':
+            return 'Invalid email or password.';
+          case 'auth/invalid-email':
+            return 'Please enter a valid email address.';
+          case 'auth/user-disabled':
+            return 'This account has been disabled.';
+          case 'auth/too-many-requests':
+            return 'Too many failed sign-in attempts. Please wait a few minutes and try again.';
+          case 'auth/operation-not-allowed':
+            return 'Email/Password sign-in is not enabled in Firebase Authentication.';
+          case 'auth/unauthorized-domain':
+            return 'This domain is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.';
+          case 'auth/network-request-failed':
+            return 'Network error while contacting Firebase. Check your connection and try again.';
+          case 'permission-denied':
+            return 'Signed in, but Firestore rules denied access to your account data. Check your Firestore Security Rules.';
+          case 'unavailable':
+          case 'timeout':
+            return 'Unable to reach Firebase right now. Please check your internet connection and try again.';
+          case 'not-found':
+            return 'Firestore database not found. Make sure Cloud Firestore is created in your Firebase Console.';
+          default:
+            if (/Failed to load/i.test(msg)) {
+              return 'Could not load Firebase SDK scripts from gstatic.com. Check your network or ad blocker and try again.';
+            }
+            return msg
+              ? `Sign-in error: ${msg}`
+              : 'Could not connect to Firebase. Verify your FIREBASE_CONFIG values and browser console.';
+        }
+      }
+
+      async function loadSignedInCustomerData(user) {
+        if (!firebaseDb || !user) return;
+        detachFirestoreListeners();
+
+        const email = String(user.email || '').trim();
+        let customerDocId = null;
+        let customerProfile = null;
+        let hadPermissionError = false;
+
+        // 1) Try direct UID lookup first: brokerage_customers/{uid}
+        try {
+          const directSnap = await withTimeout(
+            firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).doc(user.uid).get(),
+            10000,
+            'Loading customer profile'
+          );
+          if (directSnap.exists) {
+            customerDocId = directSnap.id;
+            customerProfile = stripSensitiveCustomerFields(directSnap.data(), directSnap.id);
+          }
+        } catch (err) {
+          if (err && err.code === 'permission-denied') {
+            hadPermissionError = true;
+          } else {
+            console.warn('Direct customer profile lookup skipped:', err);
+          }
+        }
+
+        // 2) Fallback: lookup by authenticated email if created by admin/onboarding
+        if (!customerProfile && email) {
+          try {
+            const byEmailSnap = await withTimeout(
+              firebaseDb
+                .collection(FIREBASE_COLLECTIONS.CUSTOMERS)
+                .where('email', '==', email)
+                .limit(1)
+                .get(),
+              10000,
+              'Looking up customer profile'
+            );
+            if (!byEmailSnap.empty) {
+              const docSnap = byEmailSnap.docs[0];
+              customerDocId = docSnap.id;
+              customerProfile = stripSensitiveCustomerFields(docSnap.data(), docSnap.id);
+            }
+          } catch (err) {
+            if (err && err.code === 'permission-denied') {
+              hadPermissionError = true;
+            } else {
+              console.warn('Email customer profile lookup skipped:', err);
+            }
+          }
+        }
+
+        if (!customerProfile) {
+          customerProfile = buildFallbackCustomerProfile(user);
+          customerDocId = customerProfile.id;
+        }
+
+        state.customers = [customerProfile];
+        state.loggedInCustomerId = customerDocId;
+        state.transactions = [];
+
+        // 3) Read deposit wallet/bank instructions (optional if rules allow signed-in reads)
+        try {
+          const walletSnap = await withTimeout(
+            firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').get(),
+            8000,
+            'Loading deposit settings'
+          );
+          if (walletSnap.exists) {
+            applyWalletDocData(walletSnap.data());
+          }
+        } catch (err) {
+          console.warn('Deposit settings read skipped:', err);
+        }
+
+        // 4) Read ONLY this customer's transactions (matches owner-scoped Firestore rules)
+        const txQuery = (customerDocId === user.uid)
+          ? firebaseDb
+              .collection(FIREBASE_COLLECTIONS.TRANSACTIONS)
+              .where('customerId', '==', user.uid)
+          : (email
+              ? firebaseDb
+                  .collection(FIREBASE_COLLECTIONS.TRANSACTIONS)
+                  .where('customerEmail', '==', email)
+              : null);
+
+        if (txQuery) {
+          try {
+            const txSnap = await withTimeout(
+              txQuery.get(),
+              8000,
+              'Loading transactions'
+            );
+            state.transactions = txSnap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          } catch (err) {
+            if (err && err.code === 'permission-denied') {
+              hadPermissionError = true;
+            } else {
+              console.warn('Transactions read skipped:', err);
+            }
+          }
+        }
+
+        renderApp();
+
+        if (hadPermissionError) {
+          showToast('Signed in. Update Firestore rules to load account balances & ledger.');
+        }
+
+        // 5) Attach live listeners scoped to this authenticated customer
+        try {
+          firestoreUnsubscribers.push(
+            firebaseDb
+              .collection(FIREBASE_COLLECTIONS.CUSTOMERS)
+              .doc(customerDocId)
+              .onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                  state.customers = [stripSensitiveCustomerFields(docSnap.data(), docSnap.id)];
+                  renderApp();
+                }
+              }, (err) => console.warn('Customer profile listener error:', err))
+          );
+
+          firestoreUnsubscribers.push(
+            firebaseDb
+              .collection(FIREBASE_COLLECTIONS.SETTINGS)
+              .doc('wallets')
+              .onSnapshot((docSnap) => {
+                if (docSnap.exists) {
+                  applyWalletDocData(docSnap.data());
+                  renderApp();
+                }
+              }, (err) => console.warn('Wallets listener error:', err))
+          );
+
+          if (txQuery) {
+            firestoreUnsubscribers.push(
+              txQuery.onSnapshot((snap) => {
+                state.transactions = snap.docs
+                  .map((d) => ({ id: d.id, ...d.data() }))
+                  .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                renderApp();
+              }, (err) => console.warn('Transactions listener error:', err))
+            );
+          }
+        } catch (err) {
+          console.warn('Could not attach live listeners:', err);
+        }
+      }
+
       async function initFirebaseRealtime() {
         if (hasNativeBridge() || !isFirebaseConfigured()) return false;
+        if (firebaseAuth && firebaseDb) return true;
         lastFirebaseError = null;
         try {
           await withTimeout(
@@ -1787,78 +2011,47 @@
             'Loading Firebase App SDK'
           );
           await withTimeout(
+            loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'),
+            10000,
+            'Loading Firebase Auth SDK'
+          );
+          await withTimeout(
             loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'),
             10000,
             'Loading Firebase Firestore SDK'
           );
-          const fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+          firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+          firebaseAuth = firebaseApp.auth();
+          try {
+            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+          } catch (_) {}
           if (FIREBASE_DATABASE_ID && FIREBASE_DATABASE_ID !== '(default)') {
             console.warn(
               'Firebase compat SDK v10 only connects to the (default) Firestore database. Ignoring FIREBASE_DATABASE_ID:',
               FIREBASE_DATABASE_ID
             );
           }
-          firebaseDb = fbApp.firestore();
+          firebaseDb = firebaseApp.firestore();
 
-          // Run demo seeding in the background so it never blocks customer sign-in.
-          seedFirestoreDemoIfNeeded(firebaseDb).catch((seedErr) => {
-            console.warn('Background Firestore seed skipped:', seedErr);
-          });
-
-          const [custSnap, walletSnap, txSnap] = await withTimeout(
-            Promise.all([
-              firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).get(),
-              firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').get(),
-              firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).get()
-            ]),
-            10000,
-            'Connecting to Firestore'
-          );
-
-          state.customers = custSnap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-          if (walletSnap.exists) {
-            applyWalletDocData(walletSnap.data());
-          }
-          state.transactions = txSnap.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-
-          safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
-          persistWalletsLocal();
-          safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
-          renderApp();
-
-          firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).onSnapshot((snap) => {
-            state.customers = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-            safeSetStorage(STORAGE_KEYS.CUSTOMERS, JSON.stringify(state.customers));
-            renderApp();
-          }, (err) => console.error('Customers snapshot error:', err));
-
-          firebaseDb.collection(FIREBASE_COLLECTIONS.SETTINGS).doc('wallets').onSnapshot((docSnap) => {
-            if (docSnap.exists) {
-              applyWalletDocData(docSnap.data());
-              persistWalletsLocal();
+          firebaseAuth.onAuthStateChanged(async (user) => {
+            if (!user) {
+              detachFirestoreListeners();
+              state.loggedInCustomerId = null;
+              state.customers = [];
+              state.transactions = [];
+              safeRemoveStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID);
               renderApp();
+              return;
             }
-          }, (err) => console.error('Wallets snapshot error:', err));
-
-          firebaseDb.collection(FIREBASE_COLLECTIONS.TRANSACTIONS).onSnapshot((snap) => {
-            state.transactions = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
-              .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-            safeSetStorage(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
-            renderApp();
-          }, (err) => console.error('Transactions snapshot error:', err));
+            await loadSignedInCustomerData(user);
+          });
 
           return true;
         } catch (err) {
           console.error('Firebase initialization failed:', err);
           lastFirebaseError = err;
           firebaseDb = null;
+          firebaseAuth = null;
           firebaseInitPromise = null;
           return false;
         }
@@ -1887,62 +2080,67 @@
         event.preventDefault();
         loginErrorBox.classList.add('hidden');
         const identifier = loginEmail.value.trim();
-        const password = loginPassword.value.trim();
+        const password = loginPassword.value;
 
         if (!identifier || !password) {
-          showLoginError('Please enter both your email/username and password.');
+          showLoginError('Please enter both your email address and password.');
           return;
         }
 
         setLoginButtonLoading(true);
-        let firebaseLookupFailed = false;
-        let firebaseLookupError = null;
 
         try {
           if (hasNativeBridge()) {
             applyPersistedPayload(window.AndroidPersistenceBridge.getStateJson());
-          } else if (isFirebaseConfigured()) {
-            if (!firebaseDb && !firebaseInitPromise) {
+            const match = state.customers.find(
+              (c) =>
+                c &&
+                String(c.email || '').trim().toLowerCase() === identifier.toLowerCase() &&
+                String(c.password || '') === password
+            );
+            if (match) {
+              state.loggedInCustomerId = match.id;
+              safeSetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID, match.id);
+              renderApp();
+              showToast(`Welcome back, ${match.fullName || match.email}.`);
+            } else {
+              showLoginError('Invalid credentials. Please verify your email or username and password.');
+            }
+            return;
+          }
+
+          if (isFirebaseConfigured()) {
+            if ((!firebaseAuth || !firebaseDb) && !firebaseInitPromise) {
               firebaseInitPromise = initFirebaseRealtime();
             }
             if (firebaseInitPromise) {
               await withTimeout(firebaseInitPromise, 12000, 'Initializing Firebase');
             }
-            if (firebaseDb) {
-              try {
-                const custSnap = await withTimeout(
-                  firebaseDb.collection(FIREBASE_COLLECTIONS.CUSTOMERS).get(),
-                  10000,
-                  'Fetching customer account'
-                );
-                state.customers = custSnap.docs
-                  .map((d) => ({ id: d.id, ...d.data() }))
-                  .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
-              } catch (err) {
-                console.error('Firebase login lookup error:', err);
-                firebaseLookupFailed = true;
-                firebaseLookupError = err;
-              }
-            } else {
-              firebaseLookupFailed = true;
-              firebaseLookupError = lastFirebaseError;
+            if (!firebaseAuth || !firebaseDb) {
+              showLoginError(formatFirebaseLoginError(lastFirebaseError));
+              return;
             }
-          } else {
-            loadLocalFallback();
-          }
-
-          if (firebaseLookupFailed) {
-            showLoginError(formatFirebaseLoginError(firebaseLookupError));
+            const cred = await withTimeout(
+              firebaseAuth.signInWithEmailAndPassword(identifier, password),
+              12000,
+              'Signing in'
+            );
+            loginPassword.value = '';
+            if (cred && cred.user) {
+              await loadSignedInCustomerData(cred.user);
+              const current = getCurrentCustomer();
+              showToast(`Welcome back, ${(current && current.fullName) || cred.user.email}.`);
+            }
             return;
           }
 
+          loadLocalFallback();
           const match = state.customers.find(
             (c) =>
               c &&
               String(c.email || '').trim().toLowerCase() === identifier.toLowerCase() &&
               String(c.password || '') === password
           );
-
           if (match) {
             state.loggedInCustomerId = match.id;
             safeSetStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID, match.id);
@@ -1959,12 +2157,24 @@
         }
       }
 
-      function handleLogout() {
+      async function handleLogout() {
+        detachFirestoreListeners();
         state.loggedInCustomerId = null;
+        if (isFirebaseConfigured() && !hasNativeBridge()) {
+          state.customers = [];
+          state.transactions = [];
+        }
         safeRemoveStorage(STORAGE_KEYS.CUSTOMER_SESSION_ID);
         loginPassword.value = '';
         loginErrorBox.classList.add('hidden');
         closeMobileSidebar();
+        try {
+          if (firebaseAuth) {
+            await firebaseAuth.signOut();
+          }
+        } catch (err) {
+          console.warn('Sign-out error:', err);
+        }
         renderApp();
       }
 
