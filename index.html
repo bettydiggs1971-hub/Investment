@@ -1943,13 +1943,6 @@
           );
           firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
           firebaseAuth = firebaseApp.auth();
-          try {
-            await withTimeout(
-              firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION),
-              3000,
-              'Setting session persistence'
-            );
-          } catch (_) {}
           if (FIREBASE_DATABASE_ID && FIREBASE_DATABASE_ID !== '(default)') {
             console.warn(
               'Firebase compat SDK v10 only connects to the (default) Firestore database. Ignoring FIREBASE_DATABASE_ID:',
